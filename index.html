@@ -78,15 +78,15 @@ tfoot td{font-weight:800;border-bottom:0;border-top:2px solid var(--ink)}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:4px 28px}
 .facts div{padding:12px 0;border-top:1px solid var(--rule)}.facts b{display:block}
 .help ol{padding-left:20px}.help li{margin:6px 0}
-.bar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,520px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:50;padding:6px;border-radius:999px;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.45);box-shadow:0 10px 30px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.6);transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.3,1.2)}
+.bar{overflow:hidden;position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,520px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:50;padding:6px;border-radius:999px;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.45);box-shadow:0 10px 30px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.6);transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.3,1.2)}
 @media (prefers-color-scheme:dark){.bar{background:rgba(30,30,30,.35);border-color:rgba(255,255,255,.18)}}
 .bar a{position:relative;z-index:1;min-height:48px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);font-size:13px;font-weight:600;border-radius:999px;transition:color .3s,transform .15s}
 .bar a:active{transform:scale(.9)}
 .bar a[aria-current]{color:var(--route)}
-.glass{position:absolute;top:6px;bottom:6px;left:6px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 14px rgba(0,0,0,.15),inset 0 1px 1px rgba(255,255,255,.9),inset 0 -2px 6px rgba(0,0,0,.06);transition:transform .5s cubic-bezier(.3,1.4,.4,1),width .3s;z-index:0}
+.glass{position:absolute;top:6px;bottom:6px;left:6px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 14px rgba(0,0,0,.15),inset 0 1px 1px rgba(255,255,255,.9),inset 0 -2px 6px rgba(0,0,0,.06);transition:transform .55s cubic-bezier(.22,.8,.24,1),width .3s;z-index:0}
 @media (prefers-color-scheme:dark){.glass{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.1));border-color:rgba(255,255,255,.3)}}
 .glass.squish{animation:squish .5s}
-@keyframes squish{40%{scale:1.15 .85}}
+@keyframes squish{35%{scale:1.06 .94}70%{scale:.99 1.01}}
 body{padding-bottom:110px}
 #main.in-r{animation:inR .38s cubic-bezier(.2,.8,.2,1)}#main.in-l{animation:inL .38s cubic-bezier(.2,.8,.2,1)}#main.in-f{animation:inF .35s ease}
 @keyframes inR{from{opacity:0;transform:translateX(40px)}}@keyframes inL{from{opacity:0;transform:translateX(-40px)}}@keyframes inF{from{opacity:0;transform:translateY(10px)}}
@@ -433,7 +433,7 @@ async function pGet(k){const db=await idb();return new Promise(r=>{const q=db.tr
 async function pSet(k,v){const db=await idb();return new Promise(r=>{const t=db.transaction("p","readwrite");v?t.objectStore("p").put(v,k):t.objectStore("p").delete(k);t.oncomplete=r;t.onerror=r})}
 function shrink(file){return new Promise(res=>{const im=new Image();im.onload=()=>{const m=2400,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=im.width*sc;c.height=im.height*sc;c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b),"image/jpeg",.9)};im.onerror=()=>res(file);im.src=URL.createObjectURL(file)})}
 async function ourPhotos(){try{for(const el of document.querySelectorAll(".our")){const b=await pGet(el.dataset.key);el.innerHTML=b?`<img src="${URL.createObjectURL(b)}" alt="Our photo"><button class="x" data-rm="${el.dataset.key}">Remove photo</button>`:""}}catch(e){}}
-const APPV="1796051042";async function chkV(){try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"});const t=(await r.text()).trim();if(t&&t!==APPV)location.reload()}catch(e){}}document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkV()});setInterval(chkV,60000);
+const APPV="1796051062";async function chkV(){try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"});const t=(await r.text()).trim();if(t&&t!==APPV)location.reload()}catch(e){}}document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkV()});setInterval(chkV,60000);
 const SECS=[["days","Days"],["food","Food"],["bookings","Bookings"],["money","Costs"],["guide","Guide"]];
 const bar=document.getElementById("bar"),main=document.getElementById("main");
 let LASTI=-1;function render(){

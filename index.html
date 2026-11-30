@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UK for Christmas</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="UK Trip"><meta name="theme-color" content="#123d2b"><link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a well-thumbed pocket street atlas, plain and useful
+   IDEA: an A–Z style page: real streets, parks, river, with the day's route inked over
+   PICTURE: the map of central London itself, drawn from real coordinates
+   COLOUR and TYPE: Christmas: pine-green masthead with a string of lights, cranberry route, gold accents on white paper; Newsreader headings, Libre Franklin text
+   LAYOUT: four sections in a bottom bar; days as a row of dates; map, then the run of the day */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#ececec);--mute:light-dark(#5f5f5f,#a6a6a6);--rule:light-dark(#e3e3e3,#2b2b2b);--soft:light-dark(#f4f4f2,#1b1b1b);--route:#b3122e;--pine:#123d2b;--gold:#d9a441;--park:light-dark(#d7ead0,#203424);--water:light-dark(#c9def0,#1c3247);--road:light-dark(#fff,#2a2a2a);--roadedge:light-dark(#d8d4cc,#3a3a3a);--land:light-dark(#f2efe9,#181818);--blue:light-dark(#1d4ed8,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+a{color:var(--blue)}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px)}h2{font-size:clamp(24px,4vw,32px)}
+h3{font-size:17px;margin:0;line-height:1.3}
+.mast{background:var(--pine);color:#fff;position:relative;overflow:hidden}
+.mast svg.lights{position:absolute;left:0;top:0;width:100%;height:34px}
+.top{padding:40px max(5vw,16px) 0;max-width:1100px;margin:0 auto}
+.top p{margin:4px 0 0;color:#d8e6dd;font-size:15px}
+.city{display:flex;gap:4px;margin-top:16px}
+.city a{flex:none;min-height:46px;display:flex;align-items:center;padding:0 20px;color:#d8e6dd;text-decoration:none;font-weight:700;font-size:16px;border-radius:6px 6px 0 0}
+.city a[aria-current]{background:var(--bg);color:var(--ink)}
+.city a[aria-current]::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:8px}
+.soon{padding:16px 0;border-top:2px solid var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:16px max(5vw,16px) 40px}
+.dates{display:flex;gap:0;overflow-x:auto;border-bottom:1px solid var(--rule);margin:0 0 18px;scrollbar-width:none}
+.dates a{flex:none;text-decoration:none;color:var(--mute);padding:10px 14px 12px;min-height:44px;font-size:14px;line-height:1.2;border-bottom:3px solid transparent;text-align:center}
+.dates a b{display:block;font-size:20px;color:var(--ink);font-weight:700}
+.dates a[aria-current]{border-color:var(--route);color:var(--ink)}
+.dates a[aria-current] b{color:var(--route)}
+.sub{color:var(--mute);margin:6px 0 14px;max-width:70ch}
+.map{width:100%;height:auto;display:block;border:1px solid var(--rule);background:var(--land)}
+#lmap{height:min(62vh,520px);border:1px solid var(--rule);z-index:0}
+.leaflet-div-icon{background:none;border:0}.pin{width:26px;height:26px;border-radius:50%;background:var(--route);color:#fff;font:800 12px/22px "Libre Franklin",sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.ph{width:100%;max-width:420px;aspect-ratio:16/10;object-fit:cover;border-radius:4px;margin-top:8px;display:block;background:var(--soft)}
+.tg{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:4px;background:#229ED9;color:#fff;text-decoration:none;font-weight:700;margin:6px 0 14px}
+.maprow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0 4px;font-size:14px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:var(--route);color:#fff;text-decoration:none;font-weight:700;font-size:15px;border:0;border-radius:4px;cursor:pointer}
+ol.run{list-style:none;margin:22px 0 0;padding:0;border-top:2px solid var(--pine)}
+.run li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 14px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.run .t{font-weight:800;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.run .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--route);color:#fff;font-size:12px;font-weight:800;margin-right:8px;vertical-align:2px}
+.run p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.how{margin-top:8px;font-size:14px;padding:8px 10px;background:var(--soft);border-left:3px solid var(--mute)}
+.how.tube{border-color:var(--blue)}.how.taxi{border-color:#b7791f}.how.walk{border-color:var(--route)}
+.how b{font-weight:700}
+.links{margin-top:6px;font-size:14px;display:flex;gap:16px;flex-wrap:wrap}
+.links a{min-height:32px;display:inline-flex;align-items:center}
+.ok{font-size:12px;font-weight:700;color:light-dark(#137333,#7fd19a);border:1px solid currentColor;padding:1px 6px;border-radius:3px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.sec{margin-top:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 28px}
+.bk{padding:16px 0;border-top:2px solid var(--ink)}
+.bk .when{font-weight:700;margin-top:2px}
+.bk dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:10px 0;font-size:15px}.bk dt{color:var(--mute)}.bk dd{margin:0;overflow-wrap:anywhere}
+.bk img{width:100%;border:1px solid var(--rule);margin-top:8px;cursor:zoom-in;display:block}
+.pending{color:#b45309;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:10px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:800;border-bottom:0;border-top:2px solid var(--ink)}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.tr form{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0;align-items:end}
+.tr label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.tr input,.tr select{font:16px/1.2 inherit;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);width:100%}
+.sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:10px 0 4px}.sum div b{display:block;font-size:clamp(22px,4vw,30px);font-family:Newsreader,Georgia,serif;font-variant-numeric:tabular-nums}
+.pb{font:15px inherit;min-height:40px;padding:4px 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.x{background:none;border:0;color:var(--route);font:inherit;font-size:14px;cursor:pointer;min-height:36px}
+.lines{display:grid;gap:10px;margin-top:12px}
+.line{display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;font-size:15px}.line i{border-radius:2px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:4px 28px}
+.facts div{padding:12px 0;border-top:1px solid var(--rule)}.facts b{display:block}
+.help ol{padding-left:20px}.help li{margin:6px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--rule);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.bar a{min-height:60px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:var(--mute);font-size:13px;font-weight:600;line-height:1.2;padding:6px;border-top:3px solid transparent}
+.bar a[aria-current]{color:var(--route);border-color:var(--route)}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}.lb.on{display:flex}.lb img{max-width:100%;max-height:100%}
+.lb button{position:absolute;top:12px;right:12px;background:#fff;color:#111}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:600px){.run li{grid-template-columns:50px minmax(0,1fr)}.run .t{font-size:15px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}.stack td.n{text-align:start}}
+@media(prefers-reduced-motion:no-preference){.route{stroke-dasharray:3000;stroke-dashoffset:3000;animation:draw 1.4s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="mast"><svg class="lights" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q62 26 125 6 T250 6 T375 6 T500 6 T625 6 T750 6 T875 6 T1000 6" fill="none" stroke="#0b2a1d" stroke-width="2"/><circle cx="31" cy="12" r="4.5" fill="#e8384f"/><circle cx="93" cy="20" r="4.5" fill="#d9a441"/><circle cx="155" cy="12" r="4.5" fill="#f5f0e1"/><circle cx="217" cy="20" r="4.5" fill="#5fbf8a"/><circle cx="279" cy="12" r="4.5" fill="#e8384f"/><circle cx="341" cy="20" r="4.5" fill="#d9a441"/><circle cx="403" cy="12" r="4.5" fill="#f5f0e1"/><circle cx="465" cy="20" r="4.5" fill="#5fbf8a"/><circle cx="527" cy="12" r="4.5" fill="#e8384f"/><circle cx="589" cy="20" r="4.5" fill="#d9a441"/><circle cx="651" cy="12" r="4.5" fill="#f5f0e1"/><circle cx="713" cy="20" r="4.5" fill="#5fbf8a"/><circle cx="775" cy="12" r="4.5" fill="#e8384f"/><circle cx="837" cy="20" r="4.5" fill="#d9a441"/><circle cx="899" cy="12" r="4.5" fill="#f5f0e1"/><circle cx="961" cy="20" r="4.5" fill="#5fbf8a"/></svg><div class="top"><h1>UK for Christmas</h1><p>Kaiwen & Boo · 24 Dec 2026 – 6 Jan 2027</p><nav class="city" id="city" aria-label="City"></nav></div></header>
+<main id="main"></main>
+<nav class="bar" id="bar" aria-label="Sections"></nav>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<div class="lb" id="lb"><button class="btn" id="lbx">Close</button><img id="lbi" alt=""></div>
+<script>
+{
+const P={
+hotel:["Citadines Holborn",51.5175,-0.1195,"Citadines Holborn-Covent Garden London"],
+cg:["Covent Garden",51.5117,-0.1240,"Covent Garden Market London"],
+ny:["Neal's Yard",51.5144,-0.1265,"Neal's Yard London"],
+lsq:["Leicester Sq",51.5103,-0.1301,"Leicester Square London"],
+tsq:["Trafalgar Sq",51.5080,-0.1281,"Trafalgar Square London"],
+abbey:["Westminster Abbey",51.4994,-0.1273,"Westminster Abbey London"],
+bigben:["Big Ben",51.5007,-0.1246,"Big Ben London"],
+wbridge:["Westminster Bridge",51.5008,-0.1219,"Westminster Bridge London"],
+carm:["Carmelina's",51.5160,-0.1170,"Carmelina's 62 Lincoln's Inn Fields London"],
+somerset:["Somerset House",51.5110,-0.1172,"Somerset House London"],
+wloo:["Waterloo Bridge",51.5085,-0.1166,"Waterloo Bridge London"],
+sbc:["Southbank Centre",51.5059,-0.1167,"Southbank Centre London"],
+eye:["London Eye",51.5033,-0.1196,"London Eye"],
+tate:["Tate Modern",51.5076,-0.0994,"Tate Modern London"],
+mbridge:["Millennium Bridge",51.5095,-0.0985,"Millennium Bridge London"],
+stpauls:["St Paul's",51.5138,-0.0984,"St Paul's Cathedral London"],
+carnaby:["Carnaby St",51.5133,-0.1389,"Carnaby Street London"],
+regent:["Regent St lights",51.5110,-0.1375,"Regent Street London"],
+maryl:["Marylebone",51.5205,-0.1518,"Marylebone High Street London"],
+rpark:["Regent's Park",51.5265,-0.1545,"Regent's Park Boating Lake London"],
+bm:["British Museum",51.5194,-0.1270,"British Museum London"],
+liberty:["Liberty",51.5140,-0.1400,"Liberty London"],
+minalima:["House of MinaLima",51.5133,-0.1320,"House of MinaLima London"],
+china:["Chinatown",51.5114,-0.1310,"Chinatown London"],
+palace:["Palace Theatre",51.5130,-0.1290,"Palace Theatre London"],
+buck:["Buckingham Palace",51.5014,-0.1419,"Buckingham Palace London"],
+green:["Green Park",51.5046,-0.1425,"Green Park London"],
+serp:["Serpentine",51.5050,-0.1650,"Serpentine Hyde Park London"],
+rose:["The Rosebery",51.5024,-0.1597,"Mandarin Oriental Hyde Park London"],
+harrods:["Harrods",51.4994,-0.1633,"Harrods London"],
+borough:["Borough Market",51.5055,-0.0910,"Borough Market London"],
+hays:["Hay's Galleria",51.5060,-0.0840,"Hay's Galleria London"],
+tbridge:["Tower Bridge",51.5055,-0.0754,"Tower Bridge London"],
+tower:["Tower of London",51.5081,-0.0759,"Tower of London West Entrance"],
+skd:["St Katharine Docks",51.5070,-0.0710,"St Katharine Docks London"],
+sky:["Sky Garden",51.5112,-0.0835,"Sky Garden London"],
+kx:["King's Cross",51.5320,-0.1233,"London King's Cross station"]
+};
+const g=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+const DAYS=[
+{id:"day1",tab:"Fri 25",title:"Christmas Day · walking only",sub:"No Tube, buses or trains today. Everything is on foot, taxi back if tired.",mode:"walking",
+stops:[
+["05:55","Land at Heathrow","Buy breakfast at arrivals – most cafés in town are closed today.",null,null],
+["07:30","Private driver to hotel","Booked & paid. Have the driver's number ready.",null,["taxi","Driver · ~1 hr"]],
+["08:30","Drop bags at Citadines","Ask for early check-in; check if hotel serves breakfast.","hotel",null],
+["09:00","Rest & nap","Sleep till about noon.","hotel",null],
+["12:30","Covent Garden","Christmas tree, Apple Market, Opera House arcade.","cg",["walk","Walk 10 min"]],
+["13:15","Seven Dials & Neal's Yard","Colourful courtyard, photo stop.","ny",["walk","Walk 5 min"]],
+["14:00","Leicester Sq → Trafalgar Sq","Sit by the fountains. Then walk down Whitehall.","tsq",["walk","Walk 10 min"]],
+["15:00","Westminster Abbey service","Christmas Day service 15:00–16:00, free, no booking. See inside the Abbey.","abbey",["walk","Walk 15 min down Whitehall"]],
+["16:00","Westminster Bridge","Big Ben & Parliament lit up after sunset.","wbridge",["walk","Walk 5 min"]],
+["16:30","Taxi back & rest","Black cabs have a holiday surcharge.","hotel",["taxi","Taxi ~15 min"]],
+["19:00","Christmas dinner · Carmelina's","Booked · crustacean allergy noted · ticket in Telegram.","carm",["walk","Walk 5 min"]]]},
+{id:"day2",tab:"Sat 26",title:"Boxing Day · along the river",sub:"Reduced Tube, no Elizabeth line. Museums & Tower closed – an outdoor day.",mode:"walking",
+stops:[
+["08:30","Slow breakfast","Near the hotel.","hotel",null],
+["10:00","Somerset House","Christmas tree & ice rink.","somerset",["walk","Walk 10 min"]],
+["10:30","Waterloo Bridge","Best view of Westminster and the City.","wloo",["walk","Walk 5 min"]],
+["11:00","Southbank Winter Market","Mulled wine, hot chocolate. Lunch around here.","sbc",["walk","Walk 5 min"]],
+["14:30","London Eye","Booked · join queue A at 14:30 · QR codes in Telegram · no rescheduling.","eye",["walk","Walk 5 min"]],
+["15:30","River walk to Millennium Bridge","Flat riverside path past Tate Modern; benches all along.","mbridge",["walk","Walk ~25 min east"]],
+["16:30","St Paul's & café break","Cathedral lit up outside.","stpauls",["walk","Walk 5 min"]],
+["17:00","Back to hotel","St Paul's stn → Central line westbound → Holborn (2 stops).","hotel",["tube","Central line · 2 stops"]],
+["18:30","Free Christmas lights walk","Leicester Sq Christmas Market.","lsq",["walk","Walk 10 min"]],
+["19:00","Carnaby & Regent St lights","Angel lights on Regent St.","regent",["walk","Walk 10 min"]],
+["19:30","Dinner in Soho / Chinatown","","china",["walk","Walk 10 min"]],
+["21:00","Walk back via Covent Garden","No Night Tube on Boxing Day.","hotel",["walk","Walk 15 min"]]]},
+{id:"day3",tab:"Sun 27",title:"Museum, shopping & Harry Potter",sub:"Big shops only open 12:00–18:00 on Sunday.",mode:"walking",
+stops:[
+["09:30","Brunch in Marylebone","Holborn → Central line westbound → Bond Street (3 stops), walk 8 min.","maryl",["tube","Central line · 3 stops"]],
+["10:45","Daunt Books & Regent's Park","Easy flat walk, café by the lake.","rpark",["walk","Walk 10 min"]],
+["12:00","Head to British Museum","Taxi ~15 min (or Baker St → Tottenham Ct Rd).","bm",["taxi","Taxi ~15 min"]],
+["12:20","British Museum","Booked · 2 free tickets · entry 12:20 · ticket in Telegram.","bm",null],
+["14:30","Liberty → Carnaby → Regent St","Café break in between.","liberty",["walk","Walk 15 min"]],
+["16:15","House of MinaLima","Harry Potter graphic art shop, free.","minalima",["walk","Walk 8 min"]],
+["17:15","Drop bags at hotel","Freshen up.","hotel",["taxi","Taxi / walk 15 min"]],
+["18:00","Early dinner · Chinatown","","china",["walk","Walk 15 min"]],
+["19:00","Harry Potter · Palace Theatre","Booked · arrive by 18:30 · tickets in Telegram.","palace",["walk","Walk 5 min"]]]},
+{id:"day4",tab:"Mon 28",title:"Palace, parks & high tea",sub:"Changing of the Guard is provisional – check the Household Division schedule nearer the date.",mode:"walking",
+stops:[
+["09:00","Slow breakfast","Near the hotel.","hotel",null],
+["10:00","Tube to Buckingham Palace","Holborn → Piccadilly line westbound → Green Park (4 stops).","green",["tube","Piccadilly line · 4 stops"]],
+["10:15","Get a spot at the railings","By the Victoria Memorial.","buck",["walk","Walk 8 min"]],
+["11:00","Changing of the Guard","About 45 min.","buck",null],
+["12:00","Green Park → lunch in Mayfair","","green",["walk","Walk 10 min"]],
+["14:00","Hyde Park · Serpentine","Lake walk with a café break.","serp",["walk","Walk 20 min"]],
+["15:45","Back to hotel, dress up","Knightsbridge → Piccadilly line eastbound → Holborn (6 stops).","hotel",["tube","Piccadilly line · 6 stops"]],
+["17:30","Head to Knightsbridge","Holborn → Piccadilly line westbound → Knightsbridge (6 stops).","rose",["tube","Piccadilly line · 6 stops"]],
+["18:00","High tea · The Rosebery","Booked · £98 pp paid on the day · £50 pp if cancelled <48h · smart casual · 2 hrs.","rose",null],
+["19:30","Harrods lights & windows","","harrods",["walk","Walk 5 min"]],
+["20:30","Back to hotel","Knightsbridge → Piccadilly line eastbound → Holborn.","hotel",["tube","Piccadilly line · 6 stops"]]]},
+{id:"day5",tab:"Tue 29",title:"Markets, Tower & skyline",sub:"Last London day – pack tonight for the morning train.",mode:"walking",
+stops:[
+["09:00","To Borough Market","Holborn → Central line eastbound → Bank (3 stops) → Northern line south → London Bridge (1 stop).","borough",["tube","Central + Northern · 4 stops"]],
+["09:30","Brunch at Borough Market","Check holiday opening days.","borough",null],
+["11:00","Hay's Galleria & HMS Belfast","Riverside walk.","hays",["walk","Walk 10 min"]],
+["11:30","Cross Tower Bridge","Photo stop.","tbridge",["walk","Walk 10 min"]],
+["12:00","Tower of London","Booked · 2 adults · West Entrance via Tower Hill · Crown Jewels first, then free Beefeater tour · QR codes in Telegram.","tower",["walk","Walk 5 min"]],
+["14:30","St Katharine Docks","Late lunch / coffee.","skd",["walk","Walk 5 min"]],
+["15:30","Sky Garden at sunset","Free – booking opens ~8 Dec.","sky",["walk","Walk 15 min"]],
+["17:00","Back to hotel","Monument/Bank → Central line westbound → Holborn.","hotel",["tube","Central line · 3 stops"]],
+["18:30","Dinner near hotel","Option: Christmas at Kew lights instead (check dates).","cg",["walk","Walk 10 min"]],
+["20:00","Pack for the train","",null,null]]},
+{id:"day6",tab:"Wed 30",title:"London → Edinburgh → Glencoe",sub:"Scotland details coming next – this is the London leg.",mode:"transit",
+stops:[
+["07:30","Check out","","hotel",null],
+["07:45","Taxi to King's Cross","With luggage, taxi ~15 min (or Piccadilly line eastbound, 2 stops).","kx",["taxi","Taxi ~15 min"]],
+["08:30","LNER to Edinburgh","Booked & paid £148. Arrives ~12:50.","kx",null],
+["13:00","Collect car · Enterprise","Then drive to Isles of Glencoe (details in the Scotland section).",null,null]]}
+];
+const BK=[
+["Christmas dinner · Carmelina's","Fri 25 Dec, 19:00 · 2 people",[["Where","62 Lincoln's Inn Fields, 5 min walk"],["Notes","Crustacean allergy noted · cancel 24h ahead"]]],
+["London Eye","Sat 26 Dec, 14:30 · 2 adults",[["Entry","Queue A, show QR at 14:30"],["Notes","No rescheduling"]]],
+["British Museum","Sun 27 Dec, 12:20 · 2 free tickets",[["Entry","Arrive at 12:20, show tickets on phone"]]],
+["Harry Potter · Palace Theatre","Sun 27 Dec, 19:00",[["Notes","Arrive by 18:30"]]],
+["High tea · The Rosebery","Mon 28 Dec, 18:00 · 2 people",[["Price","£98 pp, pay on the day"],["Cancel","48h notice or £50 pp"],["Dress","Smart casual · table for 2 hrs"]]],
+["Tower of London","Tue 29 Dec, all-day entry · 2 adults",[["Entry","West Entrance via Tower Hill"],["Hours","9:00–16:30 · Beefeater tours from 10:00"]]],
+["Sky Garden","Tue 29 Dec, ~15:30 · free",[["Status","Book around 8 Dec"]]],
+["LNER train","Wed 30 Dec, 08:30 · King's Cross → Edinburgh",[["Notes","Tickets in Telegram"]]]
+];
+const FL=[["SQ322","Thu 24 Dec, 23:25","Singapore T3 → London Heathrow","Fri 25 Dec, 05:55","Be at Changi T3 by 21:25"],["LH965","Tue 5 Jan, 06:45","Edinburgh → Frankfurt","Tue 5 Jan, 09:40","Return car first"],["SQ329","Tue 5 Jan, 13:35","Frankfurt T1 → Singapore","Wed 6 Jan, 08:55",""]];
+const CO=[["Flight SIN → LDN","Flight",130.40],["Flight EDI → SIN","Flight",10607.69],["Citadines Holborn","Hotel",751.91],["Isles of Glencoe","Hotel",1714.37],["Roomzzz Edinburgh","Hotel",486.00],["Heathrow transfer","Transport",135.46],["Enterprise car (Qashqai)","Car",1138.37],["LNER King's Cross → Edinburgh","Train",256.96],["Harry Potter, Palace Theatre","Activity",454.78],["Travel insurance","Insurance",157.00],["UK ETA","Visa",70.20],["London Eye (Pelago)","Activity",106.16],["Tower of London (Pelago)","Activity",102.26],["British Museum","Activity",0]];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const W=1000,H=640,LO=[-0.175,-0.062],LA=[51.493,51.531];
+const xy=(la,lo)=>[(lo-LO[0])/(LO[1]-LO[0])*W,H-(la-LA[0])/(LA[1]-LA[0])*H];
+const path=a=>a.map((p,i)=>(i?"L":"M")+xy(p[0],p[1]).map(v=>v.toFixed(1)).join(" ")).join("");
+const THAMES=[[51.4840,-0.175],[51.4855,-0.155],[51.4870,-0.140],[51.4900,-0.130],[51.4950,-0.1245],[51.5005,-0.1225],[51.5050,-0.1215],[51.5080,-0.1185],[51.5095,-0.1130],[51.5098,-0.1050],[51.5090,-0.0960],[51.5075,-0.0880],[51.5065,-0.0800],[51.5055,-0.0740],[51.5060,-0.0680],[51.5050,-0.0620]];
+const PARKS=[
+["Hyde Park",[[51.5103,-0.1795],[51.5130,-0.1590],[51.5080,-0.1520],[51.5027,-0.1520],[51.5020,-0.1700],[51.5045,-0.1795]]],
+["Green Park",[[51.5070,-0.1460],[51.5055,-0.1380],[51.5025,-0.1395],[51.5020,-0.1450]]],
+["St James's Park",[[51.5050,-0.1400],[51.5050,-0.1300],[51.5010,-0.1290],[51.5008,-0.1390]]],
+["Regent's Park",[[51.5340,-0.1600],[51.5330,-0.1460],[51.5245,-0.1455],[51.5225,-0.1520],[51.5240,-0.1610]]],
+["Lincoln's Inn Fields",[[51.5168,-0.1188],[51.5168,-0.1158],[51.5153,-0.1158],[51.5153,-0.1188]]]];
+const ROADS=[
+["Oxford St",[[51.5135,-0.1590],[51.5152,-0.1420],[51.5163,-0.1310]]],
+["High Holborn",[[51.5163,-0.1310],[51.5175,-0.1200],[51.5180,-0.1080]]],
+["Regent St",[[51.5152,-0.1420],[51.5100,-0.1385],[51.5098,-0.1340]]],
+["Piccadilly",[[51.5025,-0.1520],[51.5070,-0.1420],[51.5098,-0.1340]]],
+["Strand",[[51.5080,-0.1270],[51.5110,-0.1190],[51.5130,-0.1110]]],
+["Whitehall",[[51.5075,-0.1275],[51.5015,-0.1260]]],
+["The Mall",[[51.5065,-0.1300],[51.5020,-0.1405]]],
+["Fleet St",[[51.5130,-0.1110],[51.5140,-0.0985]]],
+["Charing Cross Rd",[[51.5163,-0.1305],[51.5095,-0.1280]]],
+["Knightsbridge",[[51.5025,-0.1520],[51.5010,-0.1600],[51.4990,-0.1640]]],
+["Marylebone Rd",[[51.5230,-0.1620],[51.5250,-0.1450],[51.5270,-0.1330]]],
+["Euston Rd",[[51.5270,-0.1330],[51.5305,-0.1240]]],
+["Cheapside",[[51.5140,-0.0985],[51.5135,-0.0890],[51.5120,-0.0800],[51.5100,-0.0770]]]];
+const STNS=[["Holborn",51.5174,-0.1201],["Bond St",51.5142,-0.1494],["Oxford Circus",51.5152,-0.1415],["Green Park",51.5067,-0.1428],["Knightsbridge",51.5015,-0.1607],["Bank",51.5133,-0.0890],["London Bridge",51.5049,-0.0864],["St Paul's",51.5146,-0.0973],["Tower Hill",51.5098,-0.0766],["King's Cross",51.5308,-0.1238],["Tottenham Ct Rd",51.5165,-0.1310],["Westminster",51.5010,-0.1250]];
+function seqOf(d){const k=d.stops.map(s=>s[3]).filter(Boolean);return k.filter((x,i)=>x!==k[i-1])}
+function map(d){
+ const seq=seqOf(d),uniq=[...new Set(seq)];
+ const parks=PARKS.map(p=>{const c=xy(...p[1].reduce((a,q)=>[a[0]+q[0]/p[1].length,a[1]+q[1]/p[1].length],[0,0]));return `<path d="${path(p[1])}Z" fill="var(--park)"/>${p[0].length<14?`<text x="${c[0]}" y="${c[1]}" text-anchor="middle" font-size="12" fill="light-dark(#3d6b3a,#8fbf8a)" font-style="italic">${p[0]}</text>`:""}`}).join("");
+ const roads=ROADS.map(r=>`<path d="${path(r[1])}" fill="none" stroke="var(--roadedge)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="${path(r[1])}" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+ const rnames=ROADS.map(r=>{const m=r[1][Math.floor(r[1].length/2)];const[x,y]=xy(...m);return `<text x="${x}" y="${y-8}" font-size="11" fill="var(--mute)" text-anchor="middle">${r[0]}</text>`}).join("");
+ const st=STNS.map(s=>{const[x,y]=xy(s[1],s[2]);return `<g><circle cx="${x}" cy="${y}" r="6" fill="none" stroke="#dc241f" stroke-width="2.5"/><rect x="${x-8}" y="${y-1.5}" width="16" height="3" fill="#0019a8"/></g>`}).join("");
+ const pts=seq.map(k=>xy(P[k][1],P[k][2]).map(v=>v.toFixed(1)).join(",")).join(" ");
+ const marks=uniq.map(k=>{const[x,y]=xy(P[k][1],P[k][2]);const n=seq.indexOf(k)+1;const left=x>W-200;return `<g><circle cx="${x}" cy="${y}" r="12" fill="var(--route)" stroke="var(--bg)" stroke-width="3"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${n}</text><text x="${left?x-18:x+18}" y="${y+5}" text-anchor="${left?"end":"start"}" font-size="15" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="5" stroke-linejoin="round">${esc(P[k][0])}</text></g>`}).join("");
+ const tl=xy(51.4888,-0.140);
+ return `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of central London with the day's route"><path d="${path(THAMES)}" fill="none" stroke="var(--water)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><text x="${tl[0]}" y="${tl[1]+28}" font-size="13" font-style="italic" fill="light-dark(#3a6a93,#8fb6da)">River Thames</text>${parks}${roads}${rnames}${st}<polyline class="route" points="${pts}" fill="none" stroke="var(--route)" stroke-width="5" stroke-dasharray="1 0" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>${marks}</svg>`;
+}
+const pics=q=>"https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q);
+function dirURL(d){const q=seqOf(d).map(k=>P[k][3]);const w=q.slice(1,-1).slice(0,8);return "https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(q[0])+"&destination="+encodeURIComponent(q[q.length-1])+(w.length?"&waypoints="+encodeURIComponent(w.join("|")):"")+"&travelmode="+d.mode}
+const MODE={walk:"Walk",tube:"Tube",taxi:"Taxi"};
+function dayView(d){
+ const seq=seqOf(d);
+ const dates=DAYS.map(x=>{const[w,n]=x.tab.split(" ");return `<a href="#${x.id}" ${x.id===d.id?'aria-current="page"':""}>${w}<b>${n}</b></a>`}).join("");
+ const items=d.stops.map((s,i)=>{const k=s[3],prev=i?d.stops[i-1][3]:null;
+  const how=s[4]?`<div class="how ${s[4][0]}"><b>${MODE[s[4][0]]}:</b> ${esc(s[4][1])}</div>`:"";
+  const tm=s[4]&&s[4][0]=="tube"?"transit":s[4]&&s[4][0]=="taxi"?"driving":"walking";
+  const dir=k&&prev&&prev!==k?`<a href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(P[prev][3])}&destination=${encodeURIComponent(P[k][3])}&travelmode=${tm}" target="_blank" rel="noopener">Directions from previous stop</a>`:"";
+  const links=k?`<div class="links"><a href="${g(P[k][3])}" target="_blank" rel="noopener">Map</a>${dir}</div>`:"";
+  const ok=s[2].startsWith("Booked")?'<span class="ok">Booked</span>':"";
+  const tg=/Telegram/.test(s[2])?`<div><a class="tg" href="${TG}" target="_blank" rel="noopener">Open tickets in Telegram</a></div>`:"";
+  return `<li><div class="t">${s[0]}</div><div>${k?`<span class="n">${seq.indexOf(k)+1}</span>`:""}<h3 style="display:inline">${esc(s[1])}</h3>${ok}${s[2]?`<p>${esc(s[2])}</p>`:""}${how}${k&&WIKI[k]?`<img class="ph" data-wiki="${WIKI[k]}" alt="${esc(P[k][0])}" loading="lazy">`:""}${tg}${links}</div></li>`}).join("");
+ return `<nav class="dates" aria-label="Days">${dates}</nav><h2>${esc(d.title)}</h2><p class="sub">${esc(d.sub)}</p><div id="lmap" role="img" aria-label="Map of the day's route"></div><div class="maprow"><a class="btn" href="${dirURL(d)}" target="_blank" rel="noopener">Open the whole day in Google Maps</a><span>Numbers follow the order of the day. Pinch to zoom.</span></div><ol class="run">${items}</ol>`;
+}
+function bkView(){return `<h2>Bookings & tickets</h2><p class="sub">Everything booked for London, in date order. Tickets, QR codes and confirmations are kept privately in your Telegram group.</p><a class="tg" href="${TG}" target="_blank" rel="noopener">Open all tickets in Telegram (UK 2026)</a><div class="grid">${BK.map(b=>`<div class="bk"><h3>${esc(b[0])}</h3><div class="when">${esc(b[1])}</div><dl>${b[2].map(r=>`<dt>${esc(r[0])}</dt><dd${/Not yet/.test(r[1])?' class="pending"':""}>${esc(r[1])}</dd>`).join("")}</dl></div>`).join("")}</div>`}
+function moneyView(){
+ const tot=CO.reduce((a,c)=>a+c[2],0);const f=v=>v.toLocaleString("en-SG",{minimumFractionDigits:2,maximumFractionDigits:2});
+ return `<h2>Flights</h2><p class="sub">Passports need 6+ months validity · UK ETA done.</p><table class="stack"><thead><tr><th>Flight</th><th>Departs</th><th>Route</th><th>Arrives</th><th>Note</th></tr></thead><tbody>${FL.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+ <div class="sec"><h2>Paid so far</h2><table class="stack" style="margin-top:12px"><thead><tr><th>Item</th><th>Type</th><th>Paid by</th><th class="n">SGD</th></tr></thead><tbody>${CO.map((c,i)=>`<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td><td><select class="pb" data-i="${i}" aria-label="Who paid ${esc(c[0])}">${["–","Kaiwen","Boo","Split"].map(o=>`<option${(PB[i]||"–")===o?" selected":""}>${o}</option>`).join("")}</select></td><td class="n">${f(c[2])}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total paid</td><td></td><td></td><td class="n">SGD ${f(tot)}</td></tr></tfoot></table><div class="sum" id="pbs"></div>
+ <p class="note">Still to pay on the day: Rosebery high tea £196 · Carmelina's dinner · photoshoot £200 balance. Your sheet's rate: £1 = SGD 1.73.</p></div>
+ <div class="sec tr"><h2>Spending on the trip</h2><p class="sub">Log meals, shopping, taxis and anything else as you go, and pick who paid. Saved on this phone.</p>
+ <form id="exf"><label>Date<input id="exd" type="date" required></label><label>What<input id="exw" required placeholder="e.g. Dishoom lunch"></label><label>Category<select id="exc"><option>Food</option><option>Transport</option><option>Shopping</option><option>Activity</option><option>Other</option></select></label><label>Amount<input id="exa" type="number" step="0.01" min="0" inputmode="decimal" required></label><label>Currency<select id="exu"><option>GBP</option><option>SGD</option></select></label><label>Paid by<select id="exp"><option>Kaiwen</option><option>Boo</option></select></label><button class="btn" type="submit">Add</button></form>
+ <div class="sum" id="exs"></div><p class="note" id="exn">Loading…</p><table class="stack"><thead><tr><th>Date</th><th>What</th><th>Category</th><th>Paid by</th><th class="n">Amount</th><th></th></tr></thead><tbody id="exl"></tbody></table></div>`}
+let EX=[],DB=null,exUnsub=null,PB={};
+function pbTotals(){const e=document.getElementById("pbs");if(!e)return;const t={Kaiwen:0,Boo:0};
+ CO.forEach((c,i)=>{const w=PB[i];if(w==="Split"){t.Kaiwen+=c[2]/2;t.Boo+=c[2]/2}else if(t[w]!=null)t[w]+=c[2]});
+ const sp=w=>EX.filter(x=>x.who===w).reduce((a,x)=>a+sgd(x),0);
+ const all={Kaiwen:t.Kaiwen+sp("Kaiwen"),Boo:t.Boo+sp("Boo")};const diff=(all.Kaiwen-all.Boo)/2;
+ e.innerHTML=`<div>Kaiwen paid (bookings + trip)<b>SGD ${f2(all.Kaiwen)}</b></div><div>Boo paid (bookings + trip)<b>SGD ${f2(all.Boo)}</b></div><div>To split evenly<b>${Math.abs(diff)<0.005?"All square":(diff>0?"Boo owes Kaiwen":"Kaiwen owes Boo")+" SGD "+f2(Math.abs(diff))}</b></div>`}
+function pbLocal(){try{PB=JSON.parse(localStorage.getItem("ukpb")||"{}")}catch(e){PB={}}}
+const RATE=1.73,sgd=e=>e.cur==="GBP"?e.amt*RATE:e.amt,f2=v=>v.toLocaleString("en-SG",{minimumFractionDigits:2,maximumFractionDigits:2});
+function exRender(){const l=document.getElementById("exl");if(!l)return;
+ const rows=[...EX].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ l.innerHTML=rows.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.what)}</td><td>${esc(e.cat)}</td><td>${esc(e.who)}</td><td class="n">${esc(e.cur)} ${f2(+e.amt)}</td><td><button class="x" data-del="${esc(e.id)}">Delete</button></td></tr>`).join("")||`<tr><td colspan="6">Nothing logged yet.</td></tr>`;
+ const tot=EX.reduce((a,e)=>a+sgd(e),0),gbp=EX.filter(e=>e.cur==="GBP").reduce((a,e)=>a+ +e.amt,0);
+ const by=w=>EX.filter(e=>e.who===w).reduce((a,e)=>a+sgd(e),0);
+ pbTotals();document.getElementById("exs").innerHTML=`<div>Total spent<b>SGD ${f2(tot)}</b></div><div>Of which in £<b>£${f2(gbp)}</b></div><div>Kaiwen paid<b>SGD ${f2(by("Kaiwen"))}</b></div><div>Boo paid<b>SGD ${f2(by("Boo"))}</b></div>`}
+function exLocal(){try{EX=JSON.parse(localStorage.getItem("ukx")||"[]")}catch(e){EX=[]}}
+function exSave(){if(!DB)try{localStorage.setItem("ukx",JSON.stringify(EX))}catch(e){}}
+async function exInit(){exLocal();pbLocal();
+ const t=setTimeout(()=>{const n=document.getElementById("exn");if(n&&!DB)n.textContent="Saved on this phone only (not signed in)."},10000);
+ try{const c=null;if(c){DB=c;clearTimeout(t);
+  DB.doc("meta/paidby").onSnapshot(d=>{const v=d&&d.data&&d.data();if(v){PB=v.map||{};document.querySelectorAll(".pb").forEach(x=>x.value=PB[x.dataset.i]||"–");pbTotals()}},()=>{});
+  exUnsub=DB.collection("expenses").onSnapshot(snap=>{EX=snap.docs.map(d=>({id:d.id,...d.data()}));const n=document.getElementById("exn");if(n)n.textContent="Shared and saved · amounts in £ converted at 1.73";exRender()},()=>{const n=document.getElementById("exn");if(n)n.textContent="Couldn't load shared list; showing this phone's entries."})}
+ else{clearTimeout(t);const n=document.getElementById("exn");if(n)n.textContent="Saved on this phone only (not signed in)."}}catch(e){}
+ exRender()}
+function guideView(){
+ return `<h2>London guide</h2><p class="sub">What you need to get around these six days.</p>
+ <div class="sec"><h3>Paying for the Tube and buses</h3><p>Tap the same contactless card or phone in and out at the gates (buses: tap once when boarding). Each of you needs your own card or phone. Fares cap automatically each day, so you never pay more than a day ticket. No need to buy an Oyster card.</p></div>
+ <div class="sec"><h3>The lines you'll actually use</h3><div class="lines">
+ <div class="line"><i style="background:#dc241f"></i><div><b>Central line (red)</b> · Holborn is on it. West to Tottenham Ct Rd, Oxford Circus, Bond St. East to St Paul's, Bank.</div></div>
+ <div class="line"><i style="background:#0019a8"></i><div><b>Piccadilly line (dark blue)</b> · also at Holborn. West to Covent Garden, Leicester Sq, Green Park, Knightsbridge. East to King's Cross (2 stops).</div></div>
+ <div class="line"><i style="background:#111"></i><div><b>Northern line (black)</b> · Bank to London Bridge, 1 stop, for Borough Market.</div></div>
+ <div class="line"><i style="background:#00782a"></i><div><b>District & Circle (green / yellow)</b> · Tower Hill for the Tower of London, Westminster for Big Ben.</div></div></div>
+ <p class="note">Full map: <a href="https://tfl.gov.uk/maps/track/tube" target="_blank" rel="noopener">TfL Tube map</a> · Live journeys: TfL Go or Citymapper app.</p></div>
+ <div class="sec"><h3>Handy buses</h3><p><b>Bus 15</b> runs Trafalgar Square → Strand → St Paul's → Tower of London, a good sightseeing ride on the top deck. <b>Bus 9</b> runs Aldwych → Trafalgar Square → Piccadilly → Hyde Park Corner → Knightsbridge. Check routes in TfL Go on the day, as holiday timetables change.</p></div>
+ <div class="sec"><h3>Holiday dates to know</h3><div class="facts">
+ <div><b>Fri 25 Dec</b>No Tube, buses or trains at all. Walk or taxi; black cabs add a holiday surcharge.</div>
+ <div><b>Sat 26 Dec</b>Reduced Tube service, no Elizabeth line, no Night Tube. Most museums and the Tower closed.</div>
+ <div><b>Sun 27 Dec</b>Large shops open 12:00–18:00 only.</div>
+ <div><b>Daylight</b>About 08:00 to 16:00. Sunset ~15:55, so do outdoor sights early.</div></div></div>
+ <div class="sec"><h3>Good to know</h3><div class="facts">
+ <div><b>Plugs</b>Type G, the same as Singapore. No adaptor needed.</div>
+ <div><b>Tipping</b>Restaurants often add 12.5% service; check the bill before tipping more.</div>
+ <div><b>Emergency</b>999 (police, ambulance, fire). Non-urgent medical: 111.</div>
+ <div><b>Weather</b>Usually 3–9°C, damp. Bring a warm coat, umbrella and comfy waterproof shoes.</div>
+ <div><b>Escalators</b>Stand on the right, walk on the left.</div>
+ <div><b>Hotel</b>Citadines Holborn–Covent Garden, 94–99 High Holborn. 2 min to Holborn station.</div></div></div>`}
+function helpView(){return `<div class="sec help"><h3>How to use this app</h3><ol><li><b>Days</b> (bottom bar): pick a date along the top. The map shows the day's stops in order, and the list below gives times, how to get there and what's booked.</li><li><b>Open the whole day in Google Maps</b> starts navigation for the full route. Under each stop, <b>Directions from previous stop</b> gives just that leg, with the Tube when needed.</li><li>Each stop shows a <b>photo</b> so you can recognise it.</li><li><b>Bookings</b>: what is booked and when. The tickets and QR codes themselves are in your Telegram group (UK 2026), one tap away.</li><li><b>Flights & costs</b>: flight times and what you've paid.</li><li><b>Guide</b>: the Tube, buses, holiday closures and practical tips.</li><li>To keep it on your phone: open the link, then Share → <b>Add to Home Screen</b> (iPhone, Safari) or ⋮ → <b>Add to Home screen</b> (Android). It opens full-screen like an app.</li></ol></div>`}
+function scotView(){
+ const S=[["Wed 30 Dec","London → Edinburgh → Glencoe","08:30 LNER from King's Cross (booked, £148) · collect Enterprise car ~13:00 · drive via Loch Lomond to Isles of Glencoe."],["Thu 31 Dec","Glencoe & Hogmanay","Three Sisters, Glen Etive · Hogmanay at Isles of Glencoe."],["Fri 1 Jan","Slow New Year's Day","Scenic drives around Loch Leven · afternoon tea and dinner at the hotel."],["Sat 2 Jan","Glencoe → Edinburgh","Rannoch Moor & Buachaille Etive Mòr on the way · return car at Waverley · Roomzzz Edinburgh."],["Sun 3 Jan","Edinburgh Old Town","Castle, Royal Mile, Victoria St, Grassmarket, Calton Hill at sunset."],["Mon 4 Jan","Photoshoot & last day","09:00 photoshoot at Dean Village / Circus Lane · New Town · night at the airport hotel."],["Tue 5 Jan","Fly home","06:45 LH965 to Frankfurt, then SQ329 to Singapore."]];
+ return `<h2>Scotland</h2><p class="sub">This part is still being planned. Once we go through each day, it will get the same maps, directions and bookings as London.</p>${S.map(x=>`<div class="soon"><b>${x[0]}</b> · ${esc(x[1])}<p class="note" style="margin-top:4px">${esc(x[2])}</p></div>`).join("")}`}
+const TG="https://t.me/c/2126094393/257";
+const WIKI={hotel:"",cg:"Covent_Garden",ny:"Neal%27s_Yard",lsq:"Leicester_Square",tsq:"Trafalgar_Square",abbey:"Westminster_Abbey",bigben:"Big_Ben",wbridge:"Westminster_Bridge",carm:"Lincoln%27s_Inn_Fields",somerset:"Somerset_House",wloo:"Waterloo_Bridge",sbc:"Southbank_Centre",eye:"London_Eye",tate:"Tate_Modern",mbridge:"Millennium_Bridge,_London",stpauls:"St_Paul%27s_Cathedral",carnaby:"Carnaby_Street",regent:"Regent_Street",maryl:"Marylebone_High_Street",rpark:"Regent%27s_Park",bm:"British_Museum",liberty:"Liberty_(department_store)",minalima:"",china:"Chinatown,_London",palace:"Palace_Theatre,_London",buck:"Buckingham_Palace",green:"Green_Park",serp:"The_Serpentine",rose:"Mandarin_Oriental_Hyde_Park,_London",harrods:"Harrods",borough:"Borough_Market",hays:"Hay%27s_Galleria",tbridge:"Tower_Bridge",tower:"Tower_of_London",skd:"St_Katharine_Docks",sky:"20_Fenchurch_Street",kx:"King%27s_Cross_railway_station"};
+const WC={};
+async function photos(){for(const im of document.querySelectorAll("img[data-wiki]")){const t=im.dataset.wiki;try{if(!WC[t]){const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+t);const j=await r.json();WC[t]=(j.originalimage&&j.thumbnail&&j.thumbnail.source)||""}if(WC[t]&&/^https:\/\//.test(WC[t]))im.src=WC[t];else im.remove()}catch(e){im.remove()}}}
+let LM=null;
+function drawMap(d){const el=document.getElementById("lmap");if(!el||!window.L)return;if(LM){LM.remove();LM=null}
+ LM=L.map(el,{scrollWheelZoom:false});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(LM);
+ const seq=seqOf(d),ll=seq.map(k=>[P[k][1],P[k][2]]);
+ L.polyline(ll,{color:"#b3122e",weight:5,opacity:.85}).addTo(LM);
+ [...new Set(seq)].forEach(k=>{L.marker([P[k][1],P[k][2]],{icon:L.divIcon({className:"",html:`<div class="pin">${seq.indexOf(k)+1}</div>`,iconSize:[26,26],iconAnchor:[13,13]}),title:P[k][0]}).addTo(LM).bindPopup(esc(P[k][0]))});
+ LM.fitBounds(ll,{padding:[30,30]})}
+const SECS=[["days","Days"],["bookings","Bookings"],["money","Flights & costs"],["guide","Guide"]];
+const bar=document.getElementById("bar"),main=document.getElementById("main");
+function render(){
+ const h=location.hash.slice(1)||"day1";const d=DAYS.find(x=>x.id===h);
+ const scot=h==="scotland";
+ document.getElementById("city").innerHTML=`<a href="#day1" ${scot?"":'aria-current="page"'}>London</a><a href="#scotland" ${scot?'aria-current="page"':""}>Edinburgh & Glencoe</a>`;
+ bar.style.display=scot?"none":"";
+ if(scot){main.innerHTML=scotView();window.scrollTo(0,0);return}
+ const sec=d||h==="days"?"days":SECS.some(s=>s[0]===h)?h:"days";
+ bar.innerHTML=SECS.map(s=>`<a href="#${s[0]==="days"?"day1":s[0]}" ${s[0]===sec?'aria-current="page"':""}>${s[1]}</a>`).join("");
+ main.innerHTML=sec==="days"?dayView(d||DAYS[0]):sec==="bookings"?bkView():sec==="money"?moneyView():guideView()+helpView();
+ if(sec==="money"){const d=document.getElementById("exd");if(d)d.value=new Date().toISOString().slice(0,10);exRender()}
+ if(sec==="days"){drawMap(d||DAYS[0]);photos()}
+ main.querySelector(".dates [aria-current]")?.scrollIntoView({inline:"center",block:"nearest"});
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",render);render();exInit();
+const lb=document.getElementById("lb"),lbi=document.getElementById("lbi");
+main.addEventListener("click",async e=>{if(e.target.matches(".bk img")){lbi.src=e.target.src;lb.classList.add("on")}
+ const id=e.target.dataset&&e.target.dataset.del;if(id){if(DB){try{await DB.collection("expenses").doc(id).delete()}catch(er){}}else{EX=EX.filter(x=>x.id!==id);exSave();exRender()}}});
+main.addEventListener("change",async e=>{if(!e.target.matches(".pb"))return;PB={...PB,[e.target.dataset.i]:e.target.value};pbTotals();
+ if(DB){try{await DB.doc("meta/paidby").set({map:PB})}catch(er){}}else{try{localStorage.setItem("ukpb",JSON.stringify(PB))}catch(er){}}});
+main.addEventListener("submit",async e=>{if(e.target.id!=="exf")return;e.preventDefault();
+ const v=k=>document.getElementById(k).value;const amt=parseFloat(v("exa"));if(!(amt>=0))return;
+ const item={date:v("exd"),what:v("exw").trim().slice(0,80),cat:v("exc"),amt:Math.round(amt*100)/100,cur:v("exu"),who:v("exp")};
+ if(DB){try{await DB.collection("expenses").doc(Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set(item)}catch(er){document.getElementById("exn").textContent="Couldn't save – check your connection."}}
+ else{EX.push({id:Date.now().toString(36),...item});exSave();exRender()}
+ e.target.reset();document.getElementById("exd").value=item.date;});
+lb.addEventListener("click",()=>lb.classList.remove("on"));
+}
+</script></body></html>

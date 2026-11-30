@@ -39,6 +39,8 @@ main{max-width:1100px;margin:0 auto;padding:16px max(5vw,16px) 40px}
 .leaflet-div-icon{background:none;border:0}.pin{width:26px;height:26px;border-radius:50%;background:var(--route);color:#fff;font:800 12px/22px "Libre Franklin",sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .ph{width:100%;max-width:420px;aspect-ratio:16/10;object-fit:cover;border-radius:4px;margin-top:8px;display:block;background:var(--soft)}
 .tg{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:4px;background:#229ED9;color:#fff;text-decoration:none;font-weight:700;margin:6px 0 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:600 14px "Libre Franklin",sans-serif;cursor:pointer}.chip[aria-pressed=true]{background:var(--pine);color:#fff;border-color:var(--pine)}
+.fd{padding:14px 0;border-top:1px solid var(--rule)}.fd .meta{color:var(--mute);font-size:14px}.fd p{margin:6px 0 0}.pr{font-size:14px;color:var(--gold);margin-left:6px}
 .maprow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0 4px;font-size:14px;color:var(--mute)}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:var(--route);color:#fff;text-decoration:none;font-weight:700;font-size:15px;border:0;border-radius:4px;cursor:pointer}
 ol.run{list-style:none;margin:22px 0 0;padding:0;border-top:2px solid var(--pine)}
@@ -73,7 +75,7 @@ tfoot td{font-weight:800;border-bottom:0;border-top:2px solid var(--ink)}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:4px 28px}
 .facts div{padding:12px 0;border-top:1px solid var(--rule)}.facts b{display:block}
 .help ol{padding-left:20px}.help li{margin:6px 0}
-.bar{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--rule);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.bar{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--rule);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 .bar a{min-height:60px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:var(--mute);font-size:13px;font-weight:600;line-height:1.2;padding:6px;border-top:3px solid transparent}
 .bar a[aria-current]{color:var(--route);border-color:var(--route)}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}.lb.on{display:flex}.lb img{max-width:100%;max-height:100%}
@@ -265,7 +267,7 @@ function dayView(d){
   const ok=s[2].startsWith("Booked")?'<span class="ok">Booked</span>':"";
   const tg=/Telegram/.test(s[2])?`<div><a class="tg" href="${TG}" target="_blank" rel="noopener">Open tickets in Telegram</a></div>`:"";
   return `<li><div class="t">${s[0]}</div><div>${k?`<span class="n">${seq.indexOf(k)+1}</span>`:""}<h3 style="display:inline">${esc(s[1])}</h3>${ok}${s[2]?`<p>${esc(s[2])}</p>`:""}${how}${k&&WIKI[k]?`<img class="ph" data-wiki="${WIKI[k]}" alt="${esc(P[k][0])}" loading="lazy">`:""}${tg}${links}</div></li>`}).join("");
- return `<nav class="dates" aria-label="Days">${dates}</nav><h2>${esc(d.title)}</h2><p class="sub">${esc(d.sub)}</p><div id="lmap" role="img" aria-label="Map of the day's route"></div><div class="maprow"><a class="btn" href="${dirURL(d)}" target="_blank" rel="noopener">Open the whole day in Google Maps</a><span>Numbers follow the order of the day. Pinch to zoom.</span></div><ol class="run">${items}</ol>`;
+ return `<nav class="dates" aria-label="Days">${dates}</nav><h2>${esc(d.title)}</h2><p class="sub">${esc(d.sub)}</p><div id="lmap" role="img" aria-label="Map of the day's route"></div><div class="maprow"><a class="btn" href="${dirURL(d)}" target="_blank" rel="noopener">Open the whole day in Google Maps</a><span>Numbers follow the order of the day. Pinch to zoom.</span></div><p style="margin:18px 0 0"><a class="btn" href="#food" data-fday="${d.tab}">Where to eat today</a></p><ol class="run">${items}</ol>`;
 }
 function bkView(){return `<h2>Bookings & tickets</h2><p class="sub">Everything booked for London, in date order. Tickets, QR codes and confirmations are kept privately in your Telegram group.</p><a class="tg" href="${TG}" target="_blank" rel="noopener">Open all tickets in Telegram (UK 2026)</a><div class="grid">${BK.map(b=>`<div class="bk"><h3>${esc(b[0])}</h3><div class="when">${esc(b[1])}</div><dl>${b[2].map(r=>`<dt>${esc(r[0])}</dt><dd${/Not yet/.test(r[1])?' class="pending"':""}>${esc(r[1])}</dd>`).join("")}</dl></div>`).join("")}</div>`}
 function moneyView(){
@@ -321,7 +323,7 @@ function guideView(){
  <div><b>Weather</b>Usually 3–9°C, damp. Bring a warm coat, umbrella and comfy waterproof shoes.</div>
  <div><b>Escalators</b>Stand on the right, walk on the left.</div>
  <div><b>Hotel</b>Citadines Holborn–Covent Garden, 94–99 High Holborn. 2 min to Holborn station.</div></div></div>`}
-function helpView(){return `<div class="sec help"><h3>How to use this app</h3><ol><li><b>Days</b> (bottom bar): pick a date along the top. The map shows the day's stops in order, and the list below gives times, how to get there and what's booked.</li><li><b>Open the whole day in Google Maps</b> starts navigation for the full route. Under each stop, <b>Directions from previous stop</b> gives just that leg, with the Tube when needed.</li><li>Each stop shows a <b>photo</b> so you can recognise it.</li><li><b>Bookings</b>: what is booked and when. The tickets and QR codes themselves are in your Telegram group (UK 2026), one tap away.</li><li><b>Flights & costs</b>: flight times and what you've paid.</li><li><b>Guide</b>: the Tube, buses, holiday closures and practical tips.</li><li>To keep it on your phone: open the link, then Share → <b>Add to Home Screen</b> (iPhone, Safari) or ⋮ → <b>Add to Home screen</b> (Android). It opens full-screen like an app.</li></ol></div>`}
+function helpView(){return `<div class="sec help"><h3>How to use this app</h3><ol><li><b>Days</b> (bottom bar): pick a date along the top. The map shows the day's stops in order, and the list below gives times, how to get there and what's booked.</li><li><b>Open the whole day in Google Maps</b> starts navigation for the full route. Under each stop, <b>Directions from previous stop</b> gives just that leg, with the Tube when needed.</li><li>Each stop shows a <b>photo</b> so you can recognise it.</li><li><b>Food</b>: popular places near your stops. Search, or tap a day to see what is nearby, with Map, TikTok and Instagram links.</li><li><b>Bookings</b>: what is booked and when. The tickets and QR codes themselves are in your Telegram group (UK 2026), one tap away.</li><li><b>Flights & costs</b>: flight times and what you've paid.</li><li><b>Guide</b>: the Tube, buses, holiday closures and practical tips.</li><li>To keep it on your phone: open the link, then Share → <b>Add to Home Screen</b> (iPhone, Safari) or ⋮ → <b>Add to Home screen</b> (Android). It opens full-screen like an app.</li></ol></div>`}
 function scotView(){
  const S=[["Wed 30 Dec","London → Edinburgh → Glencoe","08:30 LNER from King's Cross (booked, £148) · collect Enterprise car ~13:00 · drive via Loch Lomond to Isles of Glencoe."],["Thu 31 Dec","Glencoe & Hogmanay","Three Sisters, Glen Etive · Hogmanay at Isles of Glencoe."],["Fri 1 Jan","Slow New Year's Day","Scenic drives around Loch Leven · afternoon tea and dinner at the hotel."],["Sat 2 Jan","Glencoe → Edinburgh","Rannoch Moor & Buachaille Etive Mòr on the way · return car at Waverley · Roomzzz Edinburgh."],["Sun 3 Jan","Edinburgh Old Town","Castle, Royal Mile, Victoria St, Grassmarket, Calton Hill at sunset."],["Mon 4 Jan","Photoshoot & last day","09:00 photoshoot at Dean Village / Circus Lane · New Town · night at the airport hotel."],["Tue 5 Jan","Fly home","06:45 LH965 to Frankfurt, then SQ329 to Singapore."]];
  return `<h2>Scotland</h2><p class="sub">This part is still being planned. Once we go through each day, it will get the same maps, directions and bookings as London.</p>${S.map(x=>`<div class="soon"><b>${x[0]}</b> · ${esc(x[1])}<p class="note" style="margin-top:4px">${esc(x[2])}</p></div>`).join("")}`}
@@ -336,7 +338,54 @@ function drawMap(d){const el=document.getElementById("lmap");if(!el||!window.L)r
  L.polyline(ll,{color:"#b3122e",weight:5,opacity:.85}).addTo(LM);
  [...new Set(seq)].forEach(k=>{L.marker([P[k][1],P[k][2]],{icon:L.divIcon({className:"",html:`<div class="pin">${seq.indexOf(k)+1}</div>`,iconSize:[26,26],iconAnchor:[13,13]}),title:P[k][0]}).addTo(LM).bindPopup(esc(P[k][0]))});
  LM.fitBounds(ll,{padding:[30,30]})}
-const SECS=[["days","Days"],["bookings","Bookings"],["money","Flights & costs"],["guide","Guide"]];
+const FOOD=[
+["Dishoom Covent Garden","Covent Garden","Indian · breakfast & dinner","Bacon naan roll, house black daal","££",[1,2,3],"Very popular – queue or book"],
+["Flat Iron Covent Garden","Covent Garden","Steak","Flat iron steak, chips, free ice cream","£",[1,2,3],"Great value, quick"],
+["Bancone","Covent Garden","Fresh pasta","Silk handkerchiefs with walnut butter","££",[1,2],""],
+["Barrafina Drury Lane","Covent Garden","Spanish tapas","Tortilla, croquetas at the counter","£££",[1,2],"Lots of seafood – flag crustacean allergy"],
+["Bubala","Covent Garden","Middle Eastern sharing plates","Halloumi with honey, laffa bread","££",[1,2],"Vegetarian"],
+["Monmouth Coffee","Covent Garden","Coffee","Filter coffee at the original shop","£",[1,2,3],"Coffee break"],
+["Bao Soho","Soho","Taiwanese","Classic pork bao, fried chicken bao","££",[2,3],"Queue moves fast"],
+["Bunsik","Soho","Korean street food","Cheese corn dog","£",[2,3],"TikTok favourite"],
+["Pizza Pilgrims Soho","Soho","Neapolitan pizza","Nutella pizza ring","£",[2,3],""],
+["Dumbo Berwick Street","Soho","Burgers","Viral Paris smash burger","£",[2,3],""],
+["Burger & Beyond Soho","Soho","Burgers","Bacon-butter burger","££",[2,3],""],
+["Tokyo Diner","Chinatown","Japanese","Bento boxes","££",[2,3],"Near Leicester Sq"],
+["Mamasons Chinatown","Chinatown","Dessert","Ube (purple yam) soft serve","£",[2,3],"TikTok favourite"],
+["Chinatown street food","Chinatown","Chinese","Dim sum, dumplings, bubble tea, egg waffles","£",[2,3],"Good pre-theatre on Sun 27"],
+["Southbank Centre Winter Market","South Bank","Street food","Churros, hot chocolate, mulled wine","£",[2],"Check Boxing Day hours"],
+["Kappacasein","Borough Market","Cheese","Raclette and the famous toasted cheese sandwich","£",[5],"Borough Market closed Mondays"],
+["Bread Ahead","Borough Market","Bakery","Custard doughnut","£",[5],""],
+["Ginger Pig","Borough Market","British","Scotch egg, sausage roll","£",[5],""],
+["Humble Crumble","Borough Market","Dessert","Fruit crumble with custard","£",[5],"TikTok favourite"],
+["La Pepi","Borough Market","Venezuelan","Arepas with the cheese blanket","£",[5],"Trending in 2026"],
+["Padella Borough","Borough Market","Fresh pasta","Pici cacio e pepe","££",[5],"Expect a queue"],
+["Rambutan","Borough Market","Sri Lankan","Curry and hoppers","££",[5],"Michelin-listed"],
+["Emilia's Crafted Pasta","St Katharine Docks","Italian pasta","Bolognese, pasta about £13","££",[5],"By the marina, near the Tower"],
+["Bravas Tapas","St Katharine Docks","Basque tapas","Patatas bravas","££",[5],""],
+["White Mulberries","St Katharine Docks","Café","Eggs & avocado, coffee","£",[5],"Picturesque café break"],
+["The Dickens Inn","St Katharine Docks","Pub","Pub classics in an old spice warehouse","££",[5],""],
+["Granger & Co. Marylebone","Marylebone","Brunch","Ricotta hotcakes","££",[3],"Sunday brunch option"],
+["Fischer's","Marylebone","Viennese café","Schnitzel, apple strudel","££",[3],""],
+["Sunday in Brooklyn Marylebone","Marylebone","Brunch","Pancakes with hazelnut maple praline","££",[3],"Popular – book"],
+["Arôme Bakery","Mayfair","Bakery","Honey butter toast","£",[3,4],"Instagram favourite"],
+["HIDE","Mayfair","Brunch","Weekend brunch near Green Park","£££",[4],""],
+["EL&N Knightsbridge","Knightsbridge","Café","Pink café, pastries","££",[4],"Instagram favourite"],
+["Harrods Food Halls","Knightsbridge","Food hall","Christmas treats, chocolates","££",[4],"After the Rosebery"],
+["Duck & Waffle","City","British, open 24/7","Duck & waffle with a view","£££",[5],"Open 24 hours"]
+];
+const DAYNAME={1:"Fri 25",2:"Sat 26",3:"Sun 27",4:"Mon 28",5:"Tue 29"};
+function foodView(){
+ const areas=[...new Set(FOOD.map(f=>f[1]))];
+ return `<h2>Food to try</h2><p class="sub">Popular and viral picks near your stops, from food guides, TikTok and Instagram favourites. Search, or tap a day to see what is near that day's plan. Holiday opening hours vary, so check Map & hours first. Remember the crustacean allergy.</p>
+ <input id="fq" type="search" placeholder="Search e.g. dumplings, brunch, Borough" style="width:100%;font-size:16px;min-height:46px;padding:8px 12px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)">
+ <div class="chips" id="fc">${["All",...Object.values(DAYNAME),...areas].map((c,i)=>`<button class="chip" data-c="${esc(c)}"${i?"":' aria-pressed="true"'}>${esc(c)}</button>`).join("")}</div>
+ <div id="fl"></div>`}
+function foodList(){const q=(document.getElementById("fq").value||"").toLowerCase();const c=document.querySelector("#fc [aria-pressed=true]")?.dataset.c||"All";
+ const dk=Object.keys(DAYNAME).find(k=>DAYNAME[k]===c);
+ const rows=FOOD.filter(f=>(c==="All"||f[1]===c||(dk&&f[5].includes(+dk)))&&(!q||f.slice(0,5).join(" ").toLowerCase().includes(q)));
+ document.getElementById("fl").innerHTML=rows.map(f=>`<div class="fd"><h3>${esc(f[0])} <span class="pr">${esc(f[4])}</span></h3><div class="meta">${esc(f[1])} · ${esc(f[2])} · near ${f[5].map(n=>DAYNAME[n]).join(", ")}</div><p><b>Try:</b> ${esc(f[3])}${f[6]?` <span class="note">· ${esc(f[6])}</span>`:""}</p><div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f[0]+" London")}" target="_blank" rel="noopener">Map & hours</a><a href="https://www.tiktok.com/search?q=${encodeURIComponent(f[0]+" London")}" target="_blank" rel="noopener">TikTok</a><a href="https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(f[0]+" London")}" target="_blank" rel="noopener">Instagram</a></div></div>`).join("")||'<p class="note">Nothing matches – try another word.</p>'}
+const SECS=[["days","Days"],["food","Food"],["bookings","Bookings"],["money","Costs"],["guide","Guide"]];
 const bar=document.getElementById("bar"),main=document.getElementById("main");
 function render(){
  const h=location.hash.slice(1)||"day1";const d=DAYS.find(x=>x.id===h);
@@ -346,16 +395,20 @@ function render(){
  if(scot){main.innerHTML=scotView();window.scrollTo(0,0);return}
  const sec=d||h==="days"?"days":SECS.some(s=>s[0]===h)?h:"days";
  bar.innerHTML=SECS.map(s=>`<a href="#${s[0]==="days"?"day1":s[0]}" ${s[0]===sec?'aria-current="page"':""}>${s[1]}</a>`).join("");
- main.innerHTML=sec==="days"?dayView(d||DAYS[0]):sec==="bookings"?bkView():sec==="money"?moneyView():guideView()+helpView();
+ main.innerHTML=sec==="days"?dayView(d||DAYS[0]):sec==="food"?foodView():sec==="bookings"?bkView():sec==="money"?moneyView():guideView()+helpView();
  if(sec==="money"){const d=document.getElementById("exd");if(d)d.value=new Date().toISOString().slice(0,10);exRender()}
  if(sec==="days"){drawMap(d||DAYS[0]);photos()}
+ if(sec==="food"){if(FDAY){const b=[...document.querySelectorAll("#fc .chip")].find(x=>x.dataset.c===FDAY);if(b){document.querySelectorAll("#fc .chip").forEach(x=>x.removeAttribute("aria-pressed"));b.setAttribute("aria-pressed","true")}FDAY=null}foodList()}
  main.querySelector(".dates [aria-current]")?.scrollIntoView({inline:"center",block:"nearest"});
  window.scrollTo(0,0);
 }
+let FDAY=null;document.addEventListener("click",e=>{const a=e.target.closest("[data-fday]");if(a)FDAY=a.dataset.fday},true);
 window.addEventListener("hashchange",render);render();exInit();
 const lb=document.getElementById("lb"),lbi=document.getElementById("lbi");
 main.addEventListener("click",async e=>{if(e.target.matches(".bk img")){lbi.src=e.target.src;lb.classList.add("on")}
  const id=e.target.dataset&&e.target.dataset.del;if(id){if(DB){try{await DB.collection("expenses").doc(id).delete()}catch(er){}}else{EX=EX.filter(x=>x.id!==id);exSave();exRender()}}});
+main.addEventListener("input",e=>{if(e.target.id==="fq")foodList()});
+main.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;document.querySelectorAll("#fc .chip").forEach(x=>x.removeAttribute("aria-pressed"));b.setAttribute("aria-pressed","true");foodList()});
 main.addEventListener("change",async e=>{if(!e.target.matches(".pb"))return;PB={...PB,[e.target.dataset.i]:e.target.value};pbTotals();
  if(DB){try{await DB.doc("meta/paidby").set({map:PB})}catch(er){}}else{try{localStorage.setItem("ukpb",JSON.stringify(PB))}catch(er){}}});
 main.addEventListener("submit",async e=>{if(e.target.id!=="exf")return;e.preventDefault();

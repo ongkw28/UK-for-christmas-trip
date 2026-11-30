@@ -117,6 +117,7 @@ a{color:var(--route)}
 h2{color:light-dark(#1f3b2f,#e6d3a6)}
 .ph{border-radius:12px!important;box-shadow:0 6px 18px rgba(31,59,47,.18)}
 .bar a[aria-current]{color:var(--route)}
+.pg{margin:8px 0;background:var(--soft);border-radius:12px;padding:4px 12px}.pg summary{min-height:40px;display:flex;align-items:center;font-weight:600;cursor:pointer}.pg ul{margin:4px 0 10px;padding-left:18px}.pg li{margin:6px 0}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="mast"><svg class="lights" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q62 26 125 6 T250 6 T375 6 T500 6 T625 6 T750 6 T875 6 T1000 6" fill="none" stroke="#0b2a1d" stroke-width="2"/><circle cx="31" cy="12" r="4.5" fill="#e8384f"/><circle cx="93" cy="20" r="4.5" fill="#d9a441"/><circle cx="155" cy="12" r="4.5" fill="#f5f0e1"/><circle cx="217" cy="20" r="4.5" fill="#5fbf8a"/><circle cx="279" cy="12" r="4.5" fill="#e8384f"/><circle cx="341" cy="20" r="4.5" fill="#d9a441"/><circle cx="403" cy="12" r="4.5" fill="#f5f0e1"/><circle cx="465" cy="20" r="4.5" fill="#5fbf8a"/><circle cx="527" cy="12" r="4.5" fill="#e8384f"/><circle cx="589" cy="20" r="4.5" fill="#d9a441"/><circle cx="651" cy="12" r="4.5" fill="#f5f0e1"/><circle cx="713" cy="20" r="4.5" fill="#5fbf8a"/><circle cx="775" cy="12" r="4.5" fill="#e8384f"/><circle cx="837" cy="20" r="4.5" fill="#d9a441"/><circle cx="899" cy="12" r="4.5" fill="#f5f0e1"/><circle cx="961" cy="20" r="4.5" fill="#5fbf8a"/></svg><div class="top"><h1>UK for Christmas</h1><p>Kaiwen & Hui Yu · 24 Dec 2026 – 6 Jan 2027</p><nav class="city" id="city" aria-label="City"></nav></div></header>
 <main id="main"></main>
@@ -433,7 +434,46 @@ async function pGet(k){const db=await idb();return new Promise(r=>{const q=db.tr
 async function pSet(k,v){const db=await idb();return new Promise(r=>{const t=db.transaction("p","readwrite");v?t.objectStore("p").put(v,k):t.objectStore("p").delete(k);t.oncomplete=r;t.onerror=r})}
 function shrink(file){return new Promise(res=>{const im=new Image();im.onload=()=>{const m=2400,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=im.width*sc;c.height=im.height*sc;c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b),"image/jpeg",.9)};im.onerror=()=>res(file);im.src=URL.createObjectURL(file)})}
 async function ourPhotos(){try{for(const el of document.querySelectorAll(".our")){const b=await pGet(el.dataset.key);el.innerHTML=b?`<img src="${URL.createObjectURL(b)}" alt="Our photo"><button class="x" data-rm="${el.dataset.key}">Remove photo</button>`:""}}catch(e){}}
-const APPV="1796051094";async function chkV(){try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"});const t=(await r.text()).trim();if(t&&t!==APPV)location.reload()}catch(e){}}document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkV()});setInterval(chkV,60000);
+const APPV="1796051165";async function chkV(){try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"});const t=(await r.text()).trim();if(t&&t!==APPV)location.reload()}catch(e){}}document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkV()});setInterval(chkV,60000);
+const PHOTO={
+cg:[["Under the giant Christmas tree in the West Piazza","Stand at the corner of King St and look back at the tree with the market hall behind. Go after dark when the lights are on."],["The giant hanging baubles inside the Apple Market","Shoot from the upper balcony for a top-down couple shot, or stand underneath and look up."],["Floral Street & Long Acre shopfronts","Each luxury shop has its own Christmas display, great for close-up couple shots."]],
+ny:[["Centre of the yard, facing the painted shopfronts","Bright colours look best in daylight. Go before 11am for an empty yard."]],
+lsq:[["Christmas in Leicester Square market","Fairy lights and wooden huts make a cosy background at night."]],
+tsq:[["Between the lions and Nelson's Column","Sit on the steps of a lion with the National Gallery and the Norwegian Christmas tree behind you."],["Top of the steps by the National Gallery","Wide shot over the square towards Big Ben in the distance."]],
+abbey:[["Across the road on Parliament Square (south-west corner)","Fits the whole west front with its two towers. Step back onto the grass edge."],["Dean's Yard archway","Quiet courtyard through the arch next to the Abbey; a lovely framed shot without crowds."]],
+bigben:[["Westminster Bridge, south side, near the London Eye end","The classic Big Ben and Parliament shot. Lean on the green railings."],["King Charles Street","A grand stone archway with Big Ben peeking through. A short walk from Parliament Square; go early."],["Riverside at the Albert Embankment","Across the river, facing Parliament. Blue hour (around 4pm in December) when the lights come on is best."]],
+wbridge:[["Middle of the bridge facing the London Eye","Great for walking-hand-in-hand shots with the Eye behind you."],["Red phone box on Great George St","The famous red phone box with Big Ben behind it, just off Parliament Square."]],
+somerset:[["Courtyard by the ice rink and tree","Symmetric shot with the grand building behind. Lovely at night."]],
+wloo:[["The middle of Waterloo Bridge","The best free view in London: St Paul's one way, Parliament and the Eye the other. Sunset around 3:55pm."]],
+sbc:[["Winter market by the river","Fairy lights with the Thames behind. Go after dark."]],
+eye:[["Inside the capsule, facing Parliament","Ask someone in your capsule to take one of you with Big Ben behind. Your 2:30pm slot is close to golden hour."],["Jubilee Gardens, looking up","Stand under the Eye and shoot upwards for a dramatic angle."]],
+tate:[["Riverside in front of Tate Modern","Shoot across the Millennium Bridge towards St Paul's dome."]],
+mbridge:[["South end of the Millennium Bridge","Centre yourselves on the walkway with St Paul's straight ahead. Very symmetrical."]],
+stpauls:[["Peter's Hill steps, facing the dome","Coming off the Millennium Bridge, the dome fills the frame."],["One New Change roof terrace (free)","Close-up view of the dome at eye level; take the lift to the 6th floor."]],
+carnaby:[["Under the Carnaby Street Christmas installation","Stand in the middle of the street looking up at the lights. Best after 4pm."]],
+regent:[["Regent Street angels","Stand on the pavement near Hamleys, shoot down the curve of the street. Blue hour is magic."],["Hamleys entrance","Festive shopfront with toy displays."]],
+maryl:[["Marylebone High Street lights","Charming village street lights, less crowded."],["Daunt Books","Beautiful Edwardian bookshop with long oak galleries and a skylight."]],
+rpark:[["Queen Mary's Gardens gates","Grand gates and winter garden paths."]],
+bm:[["The Great Court","Stand in the centre and shoot up at the glass roof; very dramatic."],["The front columns","Sit on the steps between the columns for a classic portrait."]],
+liberty:[["Liberty's Tudor front on Great Marlborough St","Black-and-white beams with Christmas wreaths; one of London's prettiest buildings."],["Inside the wooden atrium","Look down from an upper floor at the Christmas shop."]],
+minalima:[["The shopfront and staircase","Colourful Harry Potter graphic design; photos allowed inside."]],
+china:[["Gerrard Street under the red lanterns","Stand under the lanterns looking towards the gate. Best at night."]],
+palace:[["Theatre front with the Harry Potter sign","Shoot from across Cambridge Circus to fit the whole building."]],
+buck:[["Victoria Memorial steps","The gold statue with the Palace behind. Arrive early before the guard change crowds."],["The Mall, looking towards the Palace","Long straight road lined with flags, great for walking shots."]],
+green:[["Path towards the Palace","Winter trees and lamp posts, quiet and romantic."]],
+serp:[["Lakeside by the boathouses","Swans and reflections. Go in the morning for soft light."]],
+harrods:[["Harrods lit up at night","Cross to the opposite side of Brompton Road to fit the whole building with its lights."],["Christmas windows and food halls","Tiled ceilings in the food halls make a beautiful background."]],
+borough:[["Under the Borough Market sign on Stoney St","Classic green iron and glass market roof."]],
+hays:[["Inside Hay's Galleria","The tall glass arch and the big ship sculpture."]],
+tbridge:[["Riverside by Potters Fields Park","The classic straight-on view of Tower Bridge. Blue hour when it lights up."],["On the bridge walkway","Shoot along the blue railings with the towers above."],["Butler's Wharf (Shad Thames)","Cobbled street with old warehouse bridges above, just east of the bridge."]],
+tower:[["Tower Wharf, with Tower Bridge behind","Stand on the riverside walk in front of the Tower for both landmarks in one shot."],["Raven and Yeoman Warders","Ask a Yeoman Warder politely; many are happy to pose."]],
+skd:[["The marina footbridge","Boats and Tower Bridge peeking behind, plus the Dickens Inn's flower balconies."]],
+sky:[["West terrace at sunset","Looking towards the Shard and the river. Book a slot around 3–4pm in December."]],
+kx:[["Platform 9¾ at King's Cross","Trolley in the wall; queue is shorter early morning. Free to take your own photo."],["Granary Square fountains","Modern square with lit fountains."]]
+};
+function photoTips(k){const t=PHOTO[k];if(!t)return"";return `<details class="pg"><summary>📸 Photo spots here (${t.length})</summary><ul>${t.map(x=>`<li><b>${esc(x[0])}</b><br>${esc(x[1])}</li>`).join("")}</ul></details>`}
+function photoGuide(){return `<h2>Photo guide</h2><p class="sub">Best spots for couple photos at each stop. In late December, sunset is around 3:55pm, so blue hour (when the city lights come on) is about 4–4:30pm.</p>`+Object.keys(PHOTO).filter(k=>P[k]).map(k=>`<h3>${esc(P[k][0])}</h3><ul>${PHOTO[k].map(x=>`<li><b>${esc(x[0])}</b>. ${esc(x[1])}</li>`).join("")}</ul>`).join("")}
+
 const SECS=[["days","Days"],["food","Food"],["bookings","Bookings"],["money","Costs"],["guide","Guide"]];
 const bar=document.getElementById("bar"),main=document.getElementById("main");
 function buzz(){try{if(navigator.vibrate)navigator.vibrate(10);else document.getElementById("hapl").click()}catch(e){}}
@@ -449,9 +489,9 @@ let LASTI=-1;function render(){
  bar.querySelectorAll("a").forEach(a=>a.dataset.s===sec?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  const ni=SECS.findIndex(s=>s[0]===sec),gl=bar.querySelector(".glass"),w=(bar.clientWidth-12)/5;gl.style.width=w+"px";gl.style.transform=`translateX(${ni*w}px)`;if(ni!==LASTI){gl.classList.remove("squish");void gl.offsetWidth;gl.classList.add("squish")}
  const dir=LASTI<0||ni===LASTI?"in-f":ni>LASTI?"in-r":"in-l";LASTI=ni;main.classList.remove("in-r","in-l","in-f");void main.offsetWidth;main.classList.add(dir);
- main.innerHTML=sec==="days"?dayView(d||DAYS[0]):sec==="food"?foodView():sec==="bookings"?bkView():sec==="money"?moneyView():guideView()+helpView();
+ main.innerHTML=sec==="days"?dayView(d||DAYS[0]):sec==="food"?foodView():sec==="bookings"?bkView():sec==="money"?moneyView():photoGuide()+guideView()+helpView();
  if(sec==="money"){const d=document.getElementById("exd");if(d)d.value=new Date().toISOString().slice(0,10);exRender()}
- if(sec==="days"){const md=document.getElementById("mapd");md&&md.addEventListener("toggle",()=>{if(md.open){drawMap(d||DAYS[0]);md.querySelector("summary").textContent="Hide map"}else md.querySelector("summary").textContent="Show map of today's route"});photos();ourPhotos()}
+ if(sec==="days"){const md=document.getElementById("mapd");md&&md.addEventListener("toggle",()=>{if(md.open){drawMap(d||DAYS[0]);md.querySelector("summary").textContent="Hide map"}else md.querySelector("summary").textContent="Show map of today's route"});photos();ourPhotos();document.querySelectorAll(".our[data-key]").forEach(o=>{if(!o.nextElementSibling?.classList.contains("pg"))o.insertAdjacentHTML("afterend",photoTips(o.dataset.key))})}
  if(sec==="food"){if(FDAY){const b=[...document.querySelectorAll("#fc .chip")].find(x=>x.dataset.c===FDAY);if(b){document.querySelectorAll("#fc .chip").forEach(x=>x.removeAttribute("aria-pressed"));b.setAttribute("aria-pressed","true")}FDAY=null}foodList()}
  main.querySelector(".dates [aria-current]")?.scrollIntoView({inline:"center",block:"nearest"});
  window.scrollTo(0,0);

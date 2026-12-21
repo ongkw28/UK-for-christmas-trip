@@ -261,7 +261,7 @@ stops:[
 ["11:30","Cross Tower Bridge","Photo stop.","tbridge",["walk","Walk 10 min"]],
 ["12:00","Tower of London","Booked · 2 adults · West Entrance via Tower Hill · Crown Jewels first, then free Beefeater tour · QR codes in Telegram.","tower",["walk","Walk 5 min"]],
 ["14:30","St Katharine Docks","Late lunch / coffee.","skd",["walk","Walk 5 min"]],
-["15:30","Sky Garden at sunset","Free – booking opens ~8 Dec.","sky",["walk","Walk 15 min"]],
+["15:30","Sky Garden at sunset","Free – booked. Ticket in your email/Telegram.","sky",["walk","Walk 15 min"]],
 ["17:00","Back to hotel","Monument/Bank → Central line westbound → Holborn.","hotel",["tube","Central line · 3 stops"]],
 ["18:30","Dinner near hotel","Option: Christmas at Kew lights instead (check dates).","cg",["walk","Walk 10 min"]],
 ["20:00","Pack for the train","",null,null]]},
@@ -279,7 +279,7 @@ const BK=[
 ["Harry Potter · Palace Theatre","Sun 27 Dec, 19:00",[["Notes","Arrive by 18:30"]]],
 ["High tea · The Rosebery","Mon 28 Dec, 18:00 · 2 people",[["Price","£98 pp, pay on the day"],["Cancel","48h notice or £50 pp"],["Dress","Smart casual · table for 2 hrs"]]],
 ["Tower of London","Tue 29 Dec, all-day entry · 2 adults",[["Entry","West Entrance via Tower Hill"],["Hours","9:00–16:30 · Beefeater tours from 10:00"]]],
-["Sky Garden","Tue 29 Dec, ~15:30 · free",[["Status","Book around 8 Dec"]]],
+["Sky Garden","Tue 29 Dec, ~15:30 · free",[["Status","Booked (free)"]]],
 ["LNER train","Wed 30 Dec, 08:30 · King's Cross → Edinburgh",[["Notes","Tickets in Telegram"]]]
 ];
 const FL=[["SQ322","Thu 24 Dec, 23:25","Singapore T3 → London Heathrow","Fri 25 Dec, 05:55","Be at Changi T3 by 21:25"],["LH965","Tue 5 Jan, 06:45","Edinburgh → Frankfurt","Tue 5 Jan, 09:40","Return car first"],["SQ329","Tue 5 Jan, 13:35","Frankfurt T1 → Singapore","Wed 6 Jan, 08:55",""]];
@@ -326,9 +326,9 @@ function map(d){
 const pics=q=>"https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q);
 function dirURL(d){const q=seqOf(d).map(k=>P[k][3]);const w=q.slice(1,-1).slice(0,8);return "https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(q[0])+"&destination="+encodeURIComponent(q[q.length-1])+(w.length?"&waypoints="+encodeURIComponent(w.join("|")):"")+"&travelmode="+d.mode}
 const MODE={walk:"Walk",tube:"Tube",taxi:"Taxi"};
-function dayView(d){
+function dayView(d,L){L=L||DAYS;
  const seq=seqOf(d);
- const dates=DAYS.map(x=>{const[w,n]=x.tab.split(" ");return `<a href="#${x.id}" ${x.id===d.id?'aria-current="page"':""}>${w}<b>${n}</b></a>`}).join("");
+ const dates=L.map(x=>{const[w,n]=x.tab.split(" ");return `<a href="#${x.id}" ${x.id===d.id?'aria-current="page"':""}>${w}<b>${n}</b></a>`}).join("");
  const items=d.stops.map((s,i)=>{const k=s[3],prev=i?d.stops[i-1][3]:null;
   const how=s[4]?`<div class="how ${s[4][0]}"><b>${MODE[s[4][0]]}:</b> ${esc(s[4][1])}</div>`:"";
   const tm=s[4]&&s[4][0]=="tube"?"transit":s[4]&&s[4][0]=="taxi"?"driving":"walking";
@@ -337,7 +337,7 @@ function dayView(d){
   const ok=s[2].startsWith("Booked")?'<span class="ok">Booked</span>':"";
   const tg=/Telegram/.test(s[2])?`<div><a class="tg" href="${TG}" target="_blank" rel="noopener">Open tickets in Telegram</a></div>`:"";
   return `<li><div class="t">${s[0]}</div><div>${k?`<span class="n">${seq.indexOf(k)+1}</span>`:""}<h3 style="display:inline">${esc(s[1])}</h3>${ok}${s[2]?`<p>${esc(s[2])}</p>`:""}${how}${k&&WIKI[k]?`<img class="ph" data-wiki="${WIKI[k]}" alt="${esc(P[k][0])}" loading="lazy">`:""}${k&&(i===d.stops.findIndex(x=>x[3]===k))?photoTips(k):""}${tg}${links}</div></li>`}).join("");
- return `<nav class="dates" aria-label="Days">${dates}</nav><h2>${esc(d.title)}</h2><p class="sub">${esc(d.sub)}</p><div class="acts"><button class="act" id="mapbtn" type="button"><span class="ai">🗺️</span><b>Today's route</b><small id="mapbtxt">Show map</small></button><a class="act" href="${dirURL(d)}" target="_blank" rel="noopener"><span class="ai">🧭</span><b>Google Maps</b><small>Whole day, in order</small></a><a class="act" href="#food" data-fday="${d.tab}"><span class="ai">🍽️</span><b>Eat nearby</b><small>Today's food picks</small></a></div><details id="mapd"><summary style="display:none"></summary><div id="lmap" role="img" aria-label="Map of the day's route"></div><p class="note" style="margin:6px 2px 0">Numbers follow the order of the day. Pinch to zoom.</p></details><ol class="run">${items}</ol>`;
+ return `<nav class="dates" aria-label="Days">${dates}</nav><h2>${esc(d.title)}</h2><p class="sub">${esc(d.sub)}</p><div class="acts"><button class="act" id="mapbtn" type="button"><span class="ai">🗺️</span><b>Today's route</b><small id="mapbtxt">Show map</small></button><a class="act" href="${dirURL(d)}" target="_blank" rel="noopener"><span class="ai">🧭</span><b>Google Maps</b><small>Whole day, in order</small></a>${L===DAYS?`<a class="act" href="#food" data-fday="${d.tab}"><span class="ai">🍽️</span><b>Eat nearby</b><small>Today's food picks</small></a>`:`<a class="act" href="https://www.google.com/maps/search/restaurants/@${P[seqOf(d)[0]||'edi'][1]},${P[seqOf(d)[0]||'edi'][2]},14z" target="_blank" rel="noopener"><span class="ai">🍽️</span><b>Eat nearby</b><small>Google Maps</small></a>`}</div><details id="mapd"><summary style="display:none"></summary><div id="lmap" role="img" aria-label="Map of the day's route"></div><p class="note" style="margin:6px 2px 0">Numbers follow the order of the day. Pinch to zoom.</p></details><ol class="run">${items}</ol>`;
 }
 function bkView(){return `<h2>Bookings & tickets</h2><p class="sub">Everything booked for London, in date order. Tickets, QR codes and confirmations are kept privately in your Telegram group.</p><a class="tg" href="${TG}" target="_blank" rel="noopener">Open all tickets in Telegram (UK 2026)</a><div class="grid">${BK.map(b=>`<div class="bk"><h3>${esc(b[0])}</h3><div class="when">${esc(b[1])}</div><dl>${b[2].map(r=>`<dt>${esc(r[0])}</dt><dd${/Not yet/.test(r[1])?' class="pending"':""}>${esc(r[1])}</dd>`).join("")}</dl></div>`).join("")}</div>`}
 function moneyView(){
@@ -394,9 +394,81 @@ function guideView(){
  <div><b>Escalators</b>Stand on the right, walk on the left.</div>
  <div><b>Hotel</b>Citadines Holborn–Covent Garden, 94–99 High Holborn. 2 min to Holborn station.</div></div></div>`}
 function helpView(){return `<div class="sec help"><h3>How to use this app</h3><ol><li><b>Days</b> (bottom bar): pick a date along the top. The map shows the day's stops in order, and the list below gives times, how to get there and what's booked.</li><li><b>Open the whole day in Google Maps</b> starts navigation for the full route. Under each stop, <b>Directions from previous stop</b> gives just that leg, with the Tube when needed.</li><li>Each stop shows a <b>photo</b> so you can recognise it. Tap <b>Add our photo</b> to keep your own picture from that spot. It stays on that phone only and is never uploaded.</li><li>The map is folded away so scrolling is easy. Tap <b>Show map</b> to open it.</li><li><b>Food</b>: popular places near your stops. Search, or tap a day to see what is nearby, with Map, TikTok and Instagram links.</li><li><b>Bookings</b>: what is booked and when. The tickets and QR codes themselves are in your Telegram group (UK 2026), one tap away.</li><li><b>Flights & costs</b>: flight times and what you've paid.</li><li><b>Guide</b>: the Tube, buses, holiday closures and practical tips.</li><li>To keep it on your phone: open the link, then Share → <b>Add to Home Screen</b> (iPhone, Safari) or ⋮ → <b>Add to Home screen</b> (Android). It opens full-screen like an app.</li></ol></div>`}
-function scotView(){
- const S=[["Wed 30 Dec","London → Edinburgh → Glencoe","08:30 LNER from King's Cross (booked, £148) · collect Enterprise car ~13:00 · drive via Loch Lomond to Isles of Glencoe."],["Thu 31 Dec","Glencoe & Hogmanay","Three Sisters, Glen Etive · Hogmanay at Isles of Glencoe."],["Fri 1 Jan","Slow New Year's Day","Scenic drives around Loch Leven · afternoon tea and dinner at the hotel."],["Sat 2 Jan","Glencoe → Edinburgh","Rannoch Moor & Buachaille Etive Mòr on the way · return car at Waverley · Roomzzz Edinburgh."],["Sun 3 Jan","Edinburgh Old Town","Castle, Royal Mile, Victoria St, Grassmarket, Calton Hill at sunset."],["Mon 4 Jan","Photoshoot & last day","09:00 photoshoot at Dean Village / Circus Lane · New Town · night at the airport hotel."],["Tue 5 Jan","Fly home","06:45 LH965 to Frankfurt, then SQ329 to Singapore."]];
- return `<h2>Scotland</h2><p class="sub">This part is still being planned. Once we go through each day, it will get the same maps, directions and bookings as London.</p>${S.map(x=>`<div class="soon"><b>${x[0]}</b> · ${esc(x[1])}<p class="note" style="margin-top:4px">${esc(x[2])}</p></div>`).join("")}`}
+Object.assign(P,{
+waverley:["Edinburgh Waverley",55.9521,-3.1893,"Edinburgh Waverley Station"],
+ent:["Enterprise (car hire)",55.9530,-3.1860,"Enterprise Car Rental Edinburgh Waverley"],
+luss:["Luss, Loch Lomond",56.1010,-4.6380,"Luss Pier, Loch Lomond"],
+welly:["Green Welly Stop",56.4337,-4.7068,"The Green Welly Stop, Tyndrum"],
+iog:["Isles of Glencoe Hotel",56.6830,-5.1380,"Isles of Glencoe Hotel, Ballachulish"],
+sisters:["Three Sisters viewpoint",56.6625,-5.0260,"Three Sisters of Glencoe viewpoint"],
+waters:["Meeting of Three Waters",56.6550,-4.9940,"Meeting of the Three Waters, Glencoe"],
+wee:["The wee white house",56.6600,-4.9040,"Lagangarbh Hut, Glencoe"],
+etive:["Glen Etive",56.5960,-5.0170,"Glen Etive"],
+kings:["Kingshouse Hotel",56.6430,-4.8510,"Kingshouse Hotel, Glencoe"],
+lochan:["Glencoe Lochan",56.6880,-5.0970,"Glencoe Lochan"],
+glenf:["Glenfinnan Viaduct",56.8763,-5.4318,"Glenfinnan Viaduct"],
+fw:["Fort William",56.8198,-5.1052,"Fort William"],
+kelpies:["The Kelpies",56.0190,-3.7550,"The Kelpies, Falkirk"],
+roomzzz:["Roomzzz Edinburgh",55.9470,-3.2050,"Roomzzz Edinburgh"],
+edmkt:["Christmas market",55.9520,-3.1930,"East Princes Street Gardens, Edinburgh"],
+castle:["Edinburgh Castle",55.9486,-3.1999,"Edinburgh Castle"],
+vicst:["Victoria Street",55.9488,-3.1935,"Victoria Street, Edinburgh"],
+grass:["Grassmarket",55.9474,-3.1965,"Grassmarket, Edinburgh"],
+dean:["Dean Village",55.9524,-3.2190,"Dean Village, Edinburgh"],
+circus:["Circus Lane",55.9579,-3.2066,"Circus Lane, Edinburgh"],
+stock:["Stockbridge",55.9580,-3.2090,"Stockbridge, Edinburgh"],
+calton:["Calton Hill",55.9553,-3.1827,"Calton Hill, Edinburgh"],
+nms:["National Museum of Scotland",55.9470,-3.1890,"National Museum of Scotland"],
+edi:["Edinburgh Airport",55.9500,-3.3725,"Edinburgh Airport"]});
+Object.assign(WIKI,{luss:"Luss",sisters:"Glen_Coe",wee:"Buachaille_Etive_Mòr",etive:"Glen_Etive",glenf:"Glenfinnan_Viaduct",kelpies:"The_Kelpies",castle:"Edinburgh_Castle",vicst:"Victoria_Street,_Edinburgh",grass:"Grassmarket",dean:"Dean_Village",calton:"Calton_Hill",nms:"National_Museum_of_Scotland",edmkt:"Princes_Street_Gardens"});
+MODE.car="Drive";
+const SDAYS=[
+{id:"s30",tab:"Wed 30",title:"To Glencoe via Loch Lomond",sub:"Train north, then the scenic drive. Last hour is in the dark – take it slow.",mode:"driving",stops:[
+["08:30","LNER train from King's Cross","Booked, £148. Ticket in Telegram.",null,null],
+["12:50","Arrive Edinburgh Waverley","Grab lunch to eat in the car (M&S / Pret in the station).","waverley",null],
+["13:00","Collect the car","Enterprise – check there's an ice scraper.","ent",["walk","Walk 5 min"]],
+["14:40","Luss village & pier","20–30 min stroll on Loch Lomond. Last daylight photos – sunset ~15:50.","luss",["car","Drive ~1h15 via M8 & A82"]],
+["16:15","Coffee & toilet stop","Green Welly Stop, Tyndrum. After this it's dark over Rannoch Moor – watch for deer and ice.","welly",["car","Drive ~1h along the loch"]],
+["17:30","Check in · Isles of Glencoe","Booked & paid. Dinner at the hotel 18:50.","iog",["car","Drive ~1h through Glencoe"]]]},
+{id:"s31",tab:"Thu 31",title:"Glencoe & Hogmanay",sub:"The big scenery day. Sunrise ~08:50, sunset ~15:50.",mode:"driving",stops:[
+["08:00","Breakfast at the hotel","","iog",null],
+["09:00","Three Sisters viewpoint","Big lay-by on the A82 – the classic Glencoe photo.","sisters",["car","Drive 15 min"]],
+["09:45","Meeting of Three Waters & Loch Achtriochtan","Two short stops, waterfall viewpoint.","waters",["car","Drive 5 min"]],
+["10:45","The 'wee white house'","Lagangarbh cottage under Buachaille Etive Mòr – photo from the lay-by.","wee",["car","Drive 10 min"]],
+["11:15","Glen Etive scenic drive","Single-track 'Skyfall' road, 12 miles each way. Use passing places; stop at the River Etive waterfalls.","etive",["car","Drive"]],
+["13:00","Lunch at Kingshouse Hotel","By the fire with mountain views; deer often outside.","kings",["car","Drive 25 min"]],
+["15:30","Glencoe Lochan walk (optional)","Easy 1-mile loop with reflections at sunset.","lochan",["car","Drive 25 min"]],
+["20:00","Hogmanay at the hotel 🎆","Dinner 18:30 – check timing with the hotel.","iog",["car","Drive 5 min"]]]},
+{id:"s1",tab:"Fri 1",title:"Glenfinnan & a slow New Year's Day",sub:"Many places closed today – keep snacks in the car.",mode:"driving",stops:[
+["08:30","Slow breakfast","","iog",null],
+["11:15","Glenfinnan Viaduct & Monument","~20 min uphill path to the Harry Potter viaduct view. No steam train in winter.","glenf",["car","Drive ~1h via Fort William"]],
+["13:00","Lunch – Fort William if open","Otherwise head back to the hotel.","fw",["car","Drive 30 min"]],
+["16:00","Afternoon tea at the hotel","Dinner at the hotel 19:00.","iog",["car","Drive 25 min"]]]},
+{id:"s2",tab:"Sat 2",title:"Back to Edinburgh",sub:"Early start; return the car, then the Christmas market.",mode:"driving",stops:[
+["07:50","Check out & drive","~3h via Crianlarich, Callander, Stirling. Sunrise over Rannoch Moor.","iog",null],
+["10:30","Coffee stop – The Kelpies","Giant horse-head sculptures just off the M9; free.","kelpies",["car","Drive ~2h30"]],
+["12:15","Drop bags · Roomzzz","Check-in 15:00.","roomzzz",["car","Drive 45 min"]],
+["13:00","Return the car","Refuel first.","ent",["car","Drive 10 min"]],
+["16:30","Christmas market & Big Wheel","Open 10:00–22:00, dinner around here.","edmkt",["walk","Walk"]]]},
+{id:"s3",tab:"Sun 3",title:"Old Town",sub:"Last day of the Christmas market.",mode:"walking",stops:[
+["09:30","Edinburgh Castle","Book a timed ticket online first; ~2h.","castle",["walk","Walk 20 min"]],
+["11:30","Royal Mile & Victoria Street","Colourful curved street, Diagon Alley vibes.","vicst",["walk","Walk 5 min"]],
+["13:00","Lunch in the Grassmarket","","grass",["walk","Walk 3 min"]],
+["14:30","Scout tomorrow's photoshoot","Dean Village → Circus Lane, café in Stockbridge.","dean",["walk","Walk 20 min"]],
+["15:45","Sunset at Calton Hill","Short climb, best skyline view.","calton",["walk","Walk 30 min or taxi"]],
+["18:00","Christmas market's last night + dinner","","edmkt",["walk","Walk 10 min"]]]},
+{id:"s4",tab:"Mon 4",title:"Photoshoot day",sub:"Last day – then the overnight airport wait.",mode:"walking",stops:[
+["07:00","Get ready","Hair & make-up.","roomzzz",null],
+["09:00","📸 Photoshoot (1 hr)","Dean Village & Circus Lane. Sunrise 08:44 – soft light. Balance £200 due.","dean",["walk","Walk 20 min"]],
+["10:30","Brunch in Stockbridge","","stock",["walk","Walk 10 min"]],
+["12:00","Check out, leave bags","Ask the hotel to hold bags until the evening.","roomzzz",["walk","Walk 20 min"]],
+["13:30","Free afternoon & farewell dinner","National Museum (free, rooftop view), Princes Street shopping, dinner ~19:00.","nms",["walk","Walk 15 min"]],
+["22:00","To the airport","Taxi ~25 min or Airlink 100 (24h). Open overnight, but shops shut and security closes ~23:00–03:30 – you wait landside till check-in ~04:00. Bring snacks, layers, charger.","edi",["taxi","Taxi ~25 min"]]]},
+{id:"s5",tab:"Tue 5",title:"Fly home",sub:"06:45 to Frankfurt, then Singapore.",mode:"driving",stops:[
+["04:00","Check in & security","","edi",null],
+["06:45","Flight to Frankfurt","Arrive 09:40, Terminal 1. Then 13:35 to Singapore, landing 08:55 on 6 Jan.",null,null]]}];
+
+function scotView(d){return dayView(d||SDAYS[0],SDAYS)}
 const TG="https://t.me/c/2126094393/257";
 const WIKI={hotel:"",cg:"Covent_Garden",ny:"Neal%27s_Yard",lsq:"Leicester_Square",tsq:"Trafalgar_Square",abbey:"Westminster_Abbey",bigben:"Big_Ben",wbridge:"Westminster_Bridge",carm:"Lincoln%27s_Inn_Fields",somerset:"Somerset_House",wloo:"Waterloo_Bridge",sbc:"Southbank_Centre",eye:"London_Eye",tate:"Tate_Modern",mbridge:"Millennium_Bridge,_London",stpauls:"St_Paul%27s_Cathedral",carnaby:"Carnaby_Street",regent:"Regent_Street",maryl:"Marylebone_High_Street",rpark:"Regent%27s_Park",bm:"British_Museum",liberty:"Liberty_(department_store)",minalima:"",china:"Chinatown,_London",palace:"Palace_Theatre,_London",buck:"Buckingham_Palace",green:"Green_Park",serp:"The_Serpentine",rose:"Mandarin_Oriental_Hyde_Park,_London",harrods:"Harrods",borough:"Borough_Market",hays:"Hay%27s_Galleria",tbridge:"Tower_Bridge",tower:"Tower_of_London",skd:"St_Katharine_Docks",sky:"20_Fenchurch_Street",kx:"King%27s_Cross_railway_station"};
 const WC={};
@@ -468,7 +540,7 @@ async function pGet(k){const db=await idb();return new Promise(r=>{const q=db.tr
 async function pSet(k,v){const db=await idb();return new Promise(r=>{const t=db.transaction("p","readwrite");v?t.objectStore("p").put(v,k):t.objectStore("p").delete(k);t.oncomplete=r;t.onerror=r})}
 function shrink(file){return new Promise(res=>{const im=new Image();im.onload=()=>{const m=2400,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=im.width*sc;c.height=im.height*sc;c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b),"image/jpeg",.9)};im.onerror=()=>res(file);im.src=URL.createObjectURL(file)})}
 async function ourPhotos(){try{for(const el of document.querySelectorAll(".our")){const b=await pGet(el.dataset.key);el.innerHTML=b?`<img src="${URL.createObjectURL(b)}" alt="Our photo"><button class="x" data-rm="${el.dataset.key}">Remove photo</button>`:""}}catch(e){}}
-const APPV="1796052050";async function chkV(){try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"});const t=(await r.text()).trim();if(t&&t!==APPV)location.reload()}catch(e){}}document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkV()});setInterval(chkV,60000);
+const APPV="1797856463";async function chkV(){try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"});const t=(await r.text()).trim();if(t&&t!==APPV)location.reload()}catch(e){}}document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkV()});setInterval(chkV,60000);
 const PW={"Under the giant Christmas tree in the West Piazza": "Covent_Garden", "Centre of the yard, facing the painted shopfronts": "Neal's_Yard", "Between the lions and Nelson's Column": "Nelson's_Column", "Across the road on Parliament Square (south-west corner)": "Westminster_Abbey", "Dean's Yard archway": "Dean's_Yard", "Westminster Bridge, south side, near the London Eye end": "Westminster_Bridge", "King Charles Street": "King_Charles_Street", "Riverside at the Albert Embankment": "Albert_Embankment", "Courtyard by the ice rink and tree": "Somerset_House", "The middle of Waterloo Bridge": "Waterloo_Bridge", "Jubilee Gardens, looking up": "London_Eye", "South end of the Millennium Bridge": "Millennium_Bridge,_London", "One New Change roof terrace (free)": "One_New_Change", "Regent Street angels": "Regent_Street", "Daunt Books": "Daunt_Books", "The Great Court": "Queen_Elizabeth_II_Great_Court", "Liberty's Tudor front on Great Marlborough St": "Liberty_(department_store)", "Gerrard Street under the red lanterns": "Chinatown,_London", "Victoria Memorial steps": "Victoria_Memorial,_London", "The Mall, looking towards the Palace": "The_Mall,_London", "Harrods lit up at night": "Harrods", "Under the Borough Market sign on Stoney St": "Borough_Market", "Inside Hay's Galleria": "Hay's_Galleria", "Riverside by Potters Fields Park": "Potters_Fields_Park", "Butler's Wharf (Shad Thames)": "Shad_Thames", "Tower Wharf, with Tower Bridge behind": "Tower_of_London", "The marina footbridge": "St_Katharine_Docks", "West terrace at sunset": "Sky_Garden", "Platform 9¾ at King's Cross": "King's_Cross_railway_station", "Granary Square fountains": "Granary_Square", "Red phone box on Great George St": "Red_telephone_box"};
 const PHOTO={
 cg:[["Under the giant Christmas tree in the West Piazza","Stand at the corner of King St and look back at the tree with the market hall behind. Go after dark when the lights are on."],["The giant hanging baubles inside the Apple Market","Shoot from the upper balcony for a top-down couple shot, or stand underneath and look up."],["Floral Street & Long Acre shopfronts","Each luxury shop has its own Christmas display, great for close-up couple shots."]],
@@ -517,10 +589,10 @@ bar.addEventListener("click",e=>{if(e.target.closest("a"))buzz()});document.getE
 (function(){const w=document.createElement("div");w.className="snow";w.setAttribute("aria-hidden","true");const F="❄❅❆•";for(let i=0;i<18;i++){const e=document.createElement("i");e.textContent=F[i%4];const sz=10+Math.random()*16;e.style.cssText=`left:${Math.random()*100}%;font-size:${sz}px;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*14}s;--dx:${(Math.random()*80-40).toFixed(0)}px;opacity:${(.35+Math.random()*.5).toFixed(2)}`;w.appendChild(e)}(document.querySelector(".mast")||document.body).appendChild(w)})();
 let LASTI=-1;function render(){
  const h=location.hash.slice(1)||"day1";const d=DAYS.find(x=>x.id===h);
- const scot=h==="scotland";
+ const sd=SDAYS.find(x=>x.id===h);const scot=h==="scotland"||!!sd;
  document.getElementById("city").innerHTML=`<a href="#day1" ${scot?"":'aria-current="page"'}>London</a><a href="#scotland" ${scot?'aria-current="page"':""}>Edinburgh & Glencoe</a>`;
  bar.style.display=scot?"none":"";
- if(scot){main.innerHTML=scotView();window.scrollTo(0,0);return}
+ if(scot){const D=sd||SDAYS[0];main.innerHTML=scotView(D);const md=document.getElementById("mapd"),mb=document.getElementById("mapbtn");mb&&mb.addEventListener("click",()=>{md.open=!md.open;mb.classList.toggle("on",md.open);document.getElementById("mapbtxt").textContent=md.open?"Hide map":"Show map";if(md.open)setTimeout(()=>drawMap(D),30)});photos();main.querySelector(".dates [aria-current]")?.scrollIntoView({inline:"center",block:"nearest"});window.scrollTo(0,0);return}
  const sec=d||h==="days"?"days":SECS.some(s=>s[0]===h)?h:"days";
  if(!bar.querySelector(".glass"))bar.innerHTML='<span class="glass"></span>'+SECS.map(s=>`<a href="#${s[0]==="days"?"day1":s[0]}" data-s="${s[0]}">${s[1]}</a>`).join("");
  bar.querySelectorAll("a").forEach(a=>a.dataset.s===sec?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
@@ -536,7 +608,7 @@ let LASTI=-1;function render(){
 }
 let FDAY=null;document.addEventListener("click",e=>{const a=e.target.closest("[data-fday]");if(a)FDAY=a.dataset.fday},true);
 window.addEventListener("hashchange",render);render();exInit();
-(function(){let x0=null,y0=0,t0=0;main.addEventListener("touchstart",e=>{if(e.target.closest(".leaflet-container,.dates,.chips,input,textarea,select,.bar")){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});main.addEventListener("touchend",e=>{if(x0===null||location.hash==="#scotland")return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6||Date.now()-t0>700)return;const i=LASTI+(dx<0?1:-1);if(i<0||i>=SECS.length)return;buzz();const s=SECS[i][0];location.hash=s==="days"?"day1":s},{passive:true});window.addEventListener("resize",()=>{const gl=bar.querySelector(".glass");if(gl&&LASTI>=0){const w=(bar.clientWidth-12)/5;gl.style.width=w+"px";gl.style.transform=`translateX(${LASTI*w}px)`}})})();
+(function(){let x0=null,y0=0,t0=0;main.addEventListener("touchstart",e=>{if(e.target.closest(".leaflet-container,.dates,.chips,input,textarea,select,.bar")){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});main.addEventListener("touchend",e=>{if(x0===null||bar.style.display==="none")return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6||Date.now()-t0>700)return;const i=LASTI+(dx<0?1:-1);if(i<0||i>=SECS.length)return;buzz();const s=SECS[i][0];location.hash=s==="days"?"day1":s},{passive:true});window.addEventListener("resize",()=>{const gl=bar.querySelector(".glass");if(gl&&LASTI>=0){const w=(bar.clientWidth-12)/5;gl.style.width=w+"px";gl.style.transform=`translateX(${LASTI*w}px)`}})})();
 
 const lb=document.getElementById("lb"),lbi=document.getElementById("lbi");
 main.addEventListener("click",async e=>{if(e.target.matches(".bk img")){lbi.src=e.target.src;lb.classList.add("on")}

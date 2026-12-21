@@ -426,7 +426,14 @@ neptune:["Neptune's Staircase",56.8460,-5.0870,"Neptune's Staircase, Banavie"],
 tulla:["Loch Tulla viewpoint",56.5480,-4.7680,"Loch Tulla Viewpoint"],
 dochart:["Falls of Dochart, Killin",56.4660,-4.3190,"Falls of Dochart, Killin"],
 lubnaig:["Loch Lubnaig",56.2900,-4.2900,"Loch Lubnaig"],
-stirling:["Stirling Castle (view)",56.1238,-3.9469,"Stirling Castle"]});
+stirling:["Stirling Castle (view)",56.1238,-3.9469,"Stirling Castle"],
+buachv:["Buachaille Etive Mòr Viewpoint",56.6500,-4.8700,"Buachaille Etive Mòr Viewpoint"],
+cauldron:["The Cauldron falls",56.5900,-4.9900,"The Cauldron falls, Glen Etive"],
+etivebr:["River Etive Bridge",56.6170,-4.9400,"River Etive Bridge, Glen Etive"],
+gmr:["Glencoe Mountain Resort",56.6290,-4.8280,"Glencoe Mountain Resort"],
+levenv:["Loch Leven View Point",56.6900,-5.0500,"Loch Leven View Point"],
+eilt:["Loch Eilt",56.8780,-5.5900,"Loch Eilt"],
+rannoch:["Rannoch Moor Viewpoint",56.5900,-4.7800,"Rannoch Moor Viewpoint"]});
 const SDAYS=[
 {id:"s30",tab:"Wed 30",title:"To Glencoe via Loch Lomond",sub:"Train north, then the scenic drive. Last hour is in the dark – take it slow.",mode:"driving",stops:[
 ["08:30","LNER train from King's Cross","Booked, £148. Ticket in Telegram.",null,null],
@@ -440,20 +447,25 @@ const SDAYS=[
 ["08:40","On the way: Glencoe Visitor Centre","Optional quick stop – small exhibition, café, toilets. Opens ~09:30 in winter, so you may just pass by.","gvc",["car","Drive 10 min"]],
 ["09:00","Three Sisters viewpoint","Big lay-by on the A82 – the classic Glencoe photo.","sisters",["car","Drive 15 min"]],
 ["09:45","Meeting of Three Waters & Loch Achtriochtan","Two short stops, waterfall viewpoint.","waters",["car","Drive 5 min"]],
-["10:45","The 'wee white house'","Lagangarbh cottage under Buachaille Etive Mòr – photo from the lay-by.","wee",["car","Drive 10 min"]],
-["11:15","Glen Etive scenic drive","Single-track 'Skyfall' road, 12 miles each way. Use passing places; stop at the River Etive waterfalls.","etive",["car","Drive"]],
-["13:00","Lunch at Kingshouse Hotel","By the fire with mountain views; deer often outside.","kings",["car","Drive 25 min"]],
-["15:30","Glencoe Lochan walk (optional)","Easy 1-mile loop with reflections at sunset.","lochan",["car","Drive 25 min"]],
+["10:30","Buachaille Etive Mòr viewpoint ⭐","From your saved list – the classic pyramid mountain view from the A82 lay-by.","buachv",["car","Drive 15 min"]],
+["10:45","The 'wee white house' ⭐","Lagangarbh cottage under the Buachaille – photo from the lay-by.","wee",["car","Drive 2 min"]],
+["11:10","Glen Etive drive ⭐","Single-track 'Skyfall' road. Use passing places; drive slowly.","etive",["car","Turn off A82, 2 min"]],
+["11:25","River Etive Bridge ⭐","Small stone bridge with Buachaille Etive Beag behind – quick photo stop.","etivebr",["car","Drive 10 min"]],
+["11:45","The Cauldron falls ⭐","Waterfall pools on the River Etive just off the road. Rocks can be icy – stay back from the edge.","cauldron",["car","Drive 10 min"]],
+["13:00","Lunch – Glencoe Mountain Resort or Kingshouse ⭐","Mountain Resort café has big views (and chairlift if open); Kingshouse is the cosy fireside option next door.","gmr",["car","Drive 30 min back up the glen"]],
+["15:20","Loch Leven viewpoint ⭐ (sunset)","From your saved list – sunset over Loch Leven near the hotel. Or the easy Glencoe Lochan loop instead.","levenv",["car","Drive 30 min"]],
 ["20:00","Hogmanay at the hotel 🎆","Dinner 18:30 – check timing with the hotel.","iog",["car","Drive 5 min"]]]},
 {id:"s1",tab:"Fri 1",title:"Glenfinnan & a slow New Year's Day",sub:"Many places closed today – keep snacks in the car.",mode:"driving",stops:[
 ["08:30","Slow breakfast","","iog",null],
 ["10:45","On the way: Neptune's Staircase","Britain's longest staircase lock (8 locks) with Ben Nevis behind; 10-min stop right on the A830.","neptune",["car","Drive ~40 min via Fort William"]],
 ["11:15","Glenfinnan Viaduct & Monument","~20 min uphill path to the Harry Potter viaduct view. No steam train in winter.","glenf",["car","Drive 25 min"]],
-["13:00","Lunch – Fort William if open","Otherwise head back to the hotel.","fw",["car","Drive 30 min"]],
+["12:15","Loch Eilt ⭐","From your saved list – Harry Potter filming loch (Dumbledore's island), 10 min further along the A830. Lay-by photos.","eilt",["car","Drive 10 min"]],
+["13:15","Lunch – Fort William if open","Otherwise head back to the hotel.","fw",["car","Drive 40 min"]],
 ["16:00","Afternoon tea at the hotel","Dinner at the hotel 19:00.","iog",["car","Drive 25 min"]]]},
 {id:"s2",tab:"Sat 2",title:"Back to Edinburgh",sub:"Early start; return the car, then the Christmas market.",mode:"driving",stops:[
 ["07:50","Check out & drive","Via Rannoch Moor, Crianlarich, Killin, Callander, Stirling – scenic stops below.","iog",null],
-["08:50","On the way: Loch Tulla viewpoint","Sunrise over Rannoch Moor and the loch – lay-by on the A82 just after Bridge of Orchy heading south. 10 min.","tulla",["car","Drive ~50 min"]],
+["08:30","On the way: Rannoch Moor viewpoint ⭐","From your saved list – vast moor at first light, lay-by on the A82.","rannoch",["car","Drive ~35 min"]],
+["08:50","On the way: Loch Tulla viewpoint ⭐","Sunrise over Rannoch Moor and the loch – lay-by on the A82 just after Bridge of Orchy heading south. 10 min.","tulla",["car","Drive 10 min"]],
 ["09:45","On the way: Falls of Dochart, Killin","Pretty waterfalls under an old bridge, 10-min detour off the A85. Stretch your legs.","dochart",["car","Drive ~45 min"]],
 ["10:30","On the way: Loch Lubnaig","Quiet loch beside the road near Callander; pull in at a lay-by for photos.","lubnaig",["car","Drive 30 min"]],
 ["11:00","On the way: Stirling Castle view","Castle on its rock – see it from the M9, or stop 30 min for photos.","stirling",["car","Drive 30 min"]],
@@ -551,7 +563,7 @@ async function pGet(k){const db=await idb();return new Promise(r=>{const q=db.tr
 async function pSet(k,v){const db=await idb();return new Promise(r=>{const t=db.transaction("p","readwrite");v?t.objectStore("p").put(v,k):t.objectStore("p").delete(k);t.oncomplete=r;t.onerror=r})}
 function shrink(file){return new Promise(res=>{const im=new Image();im.onload=()=>{const m=2400,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=im.width*sc;c.height=im.height*sc;c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b),"image/jpeg",.9)};im.onerror=()=>res(file);im.src=URL.createObjectURL(file)})}
 async function ourPhotos(){try{for(const el of document.querySelectorAll(".our")){const b=await pGet(el.dataset.key);el.innerHTML=b?`<img src="${URL.createObjectURL(b)}" alt="Our photo"><button class="x" data-rm="${el.dataset.key}">Remove photo</button>`:""}}catch(e){}}
-const APPV="1797856979";async function chkV(){try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"});const t=(await r.text()).trim();if(t&&t!==APPV)location.reload()}catch(e){}}document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkV()});setInterval(chkV,60000);
+const APPV="1797857067";async function chkV(){try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"});const t=(await r.text()).trim();if(t&&t!==APPV)location.reload()}catch(e){}}document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkV()});setInterval(chkV,60000);
 const PW={"Under the giant Christmas tree in the West Piazza": "Covent_Garden", "Centre of the yard, facing the painted shopfronts": "Neal's_Yard", "Between the lions and Nelson's Column": "Nelson's_Column", "Across the road on Parliament Square (south-west corner)": "Westminster_Abbey", "Dean's Yard archway": "Dean's_Yard", "Westminster Bridge, south side, near the London Eye end": "Westminster_Bridge", "King Charles Street": "King_Charles_Street", "Riverside at the Albert Embankment": "Albert_Embankment", "Courtyard by the ice rink and tree": "Somerset_House", "The middle of Waterloo Bridge": "Waterloo_Bridge", "Jubilee Gardens, looking up": "London_Eye", "South end of the Millennium Bridge": "Millennium_Bridge,_London", "One New Change roof terrace (free)": "One_New_Change", "Regent Street angels": "Regent_Street", "Daunt Books": "Daunt_Books", "The Great Court": "Queen_Elizabeth_II_Great_Court", "Liberty's Tudor front on Great Marlborough St": "Liberty_(department_store)", "Gerrard Street under the red lanterns": "Chinatown,_London", "Victoria Memorial steps": "Victoria_Memorial,_London", "The Mall, looking towards the Palace": "The_Mall,_London", "Harrods lit up at night": "Harrods", "Under the Borough Market sign on Stoney St": "Borough_Market", "Inside Hay's Galleria": "Hay's_Galleria", "Riverside by Potters Fields Park": "Potters_Fields_Park", "Butler's Wharf (Shad Thames)": "Shad_Thames", "Tower Wharf, with Tower Bridge behind": "Tower_of_London", "The marina footbridge": "St_Katharine_Docks", "West terrace at sunset": "Sky_Garden", "Platform 9¾ at King's Cross": "King's_Cross_railway_station", "Granary Square fountains": "Granary_Square", "Red phone box on Great George St": "Red_telephone_box"};
 const PHOTO={
 cg:[["Under the giant Christmas tree in the West Piazza","Stand at the corner of King St and look back at the tree with the market hall behind. Go after dark when the lights are on."],["The giant hanging baubles inside the Apple Market","Shoot from the upper balcony for a top-down couple shot, or stand underneath and look up."],["Floral Street & Long Acre shopfronts","Each luxury shop has its own Christmas display, great for close-up couple shots."]],
@@ -598,7 +610,7 @@ function buzz(){try{if(navigator.vibrate)navigator.vibrate(10);else document.get
 bar.addEventListener("click",e=>{if(e.target.closest("a"))buzz()});document.getElementById("city")?.addEventListener("click",e=>{if(e.target.closest("a"))buzz()});
 (function(){const L=["auto","light","dark"],N={auto:"◐ Auto",light:"☀︎ Light",dark:"☾ Dark"};let m="auto";try{m=localStorage.getItem("theme")||"auto"}catch(e){}const ap=()=>{m==="auto"?document.documentElement.removeAttribute("data-theme"):document.documentElement.setAttribute("data-theme",m);const b=document.getElementById("thm");if(b)b.textContent=N[m]};ap();document.addEventListener("click",e=>{if(e.target.id!=="thm")return;m=L[(L.indexOf(m)+1)%3];try{localStorage.setItem("theme",m)}catch(x){}ap();if(typeof buzz==="function")buzz()})})();
 (function(){const w=document.createElement("div");w.className="snow";w.setAttribute("aria-hidden","true");const F="❄❅❆•";for(let i=0;i<18;i++){const e=document.createElement("i");e.textContent=F[i%4];const sz=10+Math.random()*16;e.style.cssText=`left:${Math.random()*100}%;font-size:${sz}px;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*14}s;--dx:${(Math.random()*80-40).toFixed(0)}px;opacity:${(.35+Math.random()*.5).toFixed(2)}`;w.appendChild(e)}(document.querySelector(".mast")||document.body).appendChild(w)})();
-Object.assign(WIKI,{luss:"Luss",sisters:"Bidean_nam_Bian",waters:"Loch_Achtriochtan",wee:"Buachaille_Etive_Mòr",etive:"Glen_Etive",glenf:"Glenfinnan_Viaduct",neptune:"Neptune%27s_Staircase",tulla:"Loch_Tulla",dochart:"Falls_of_Dochart",lubnaig:"Loch_Lubnaig",stirling:"Stirling_Castle",ballocheol:"Loch_Lomond",kelpies:"The_Kelpies",castle:"Edinburgh_Castle",vicst:"Victoria_Street,_Edinburgh",grass:"Grassmarket",dean:"Dean_Village",calton:"Calton_Hill",nms:"National_Museum_of_Scotland",edmkt:"Princes_Street_Gardens"});
+Object.assign(WIKI,{luss:"Luss",sisters:"Bidean_nam_Bian",waters:"Loch_Achtriochtan",wee:"Buachaille_Etive_Mòr",etive:"Glen_Etive",glenf:"Glenfinnan_Viaduct",neptune:"Neptune%27s_Staircase",eilt:"Loch_Eilt",rannoch:"Rannoch_Moor",gmr:"Glencoe_Mountain_Resort",buachv:"Buachaille_Etive_Mòr",tulla:"Loch_Tulla",dochart:"Falls_of_Dochart",lubnaig:"Loch_Lubnaig",stirling:"Stirling_Castle",ballocheol:"Loch_Lomond",kelpies:"The_Kelpies",castle:"Edinburgh_Castle",vicst:"Victoria_Street,_Edinburgh",grass:"Grassmarket",dean:"Dean_Village",calton:"Calton_Hill",nms:"National_Museum_of_Scotland",edmkt:"Princes_Street_Gardens"});
 MODE.car="Drive";
 let LASTI=-1;function render(){
  const h=location.hash.slice(1)||"day1";const d=DAYS.find(x=>x.id===h);
